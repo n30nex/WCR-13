@@ -8,6 +8,8 @@
 
 The six-layer carrier now measures **202 × 160 mm**. Its area dropped 9.25% from A1. The C5 positions keep their 34 mm pitch. Three TPS56637 converters and shielded inductors replace the integrated power modules. Use the A2 hole pattern, fit sheet and enclosure together. A1 covers and trays do not fit.
 
+[Five-board cost breakdown and socket-only quote files](COST.md) · [Power review and bench checklist](REVIEW.md) · [Print the socket fit sheet](socket-fit-A4.svg)
+
 ### What fits
 
 | Position | Fit on the baseboard | Owner supplies | Connection |
@@ -39,7 +41,9 @@ Hub A5 feeds the second seven-port hub, giving 13 downstream devices overall. Th
 - Open [WCR13.kicad_pro](WCR13.kicad_pro) in KiCad 9 with this entire folder intact. The [board](WCR13.kicad_pcb), [schematic](WCR13.kicad_sch), local symbols and footprints are editable. **Refill zones with B** before inspecting copper or running DRC. The stored source omits fill caches.
 - [Port map](port-map.csv), [pin connections](pin-net.csv) and [socket map](sockets.csv) document wiring. [Placement](placement.csv) gives component centres relative to the upper left of the PCB, +X right and +Y down. This is a review aid. Rotation and part-specific pick-and-place origins still need assembly-house approval.
 - [OpenSCAD fit model](carrier.scad) includes a ventilated base, cover and simplified plug-in board envelopes. Choose assembly, tray or cover. See [mechanical notes](REVIEW.md) for fit checks.
-- Run ERC and filled-board DRC with schematic parity after editing. Check the [A2 workflow](https://github.com/n30nex/WCR-13/actions/workflows/wcr13-review.yml) before using any review exports.
+- The [routed A2 design passed KiCad 9.0.2 checks](https://github.com/n30nex/WCR-13/actions/runs/52418985267). Repeat ERC and filled-board DRC with schematic parity after every edit. The [branch workflow](https://github.com/n30nex/WCR-13/actions/workflows/wcr13-review.yml) builds review PDFs, a refilled board, both enclosure STLs and a ZIP with six copper layers and separate drill files. Successful runs retain the review bundle for 30 days.
+
+**Before applying power**, review the [PD controller programming requirement and converter load checks](REVIEW.md#electrical-budget). The controller may request 20 V with factory settings. The USB-A reservoirs can take the effective load capacitance above the regulator design range.
 
 ### First milestone on the bench
 

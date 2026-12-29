@@ -93,6 +93,8 @@ jobs:
           PY
           cp -r WCR13.pretty fp-lib-table sym-lib-table WCR13.kicad_* /tmp/wcr13/
           cp *.csv *.md *.svg /tmp/wcr13/
+          cp -r quote /tmp/wcr13/
+          python3 quote/estimate.py
           kicad-cli pcb export pdf --layers F.Cu,F.Silkscreen,F.Fab,Edge.Cuts -o /tmp/wcr13/placement.pdf WCR13.kicad_pcb
           kicad-cli sch export pdf -o /tmp/wcr13/schematic.pdf WCR13.kicad_sch
           kicad-cli sch export netlist -o /tmp/wcr13/schematic.net WCR13.kicad_sch
@@ -117,6 +119,15 @@ jobs:
           test "$(find /tmp/fab -name '*.drl' | wc -l)" -ge 2
           python3 - <<'PY'
           from pathlib import Path
+          import csv
+          import xml.etree.ElementTree as ET
+          ET.parse('placement.svg')
+          fit = ET.parse('socket-fit-A4.svg')
+          dots = {(float(c.get('cx')),float(c.get('cy'))) for c in fit.iter('{http://www.w3.org/2000/svg}circle') if c.get('r')=='0.51'}
+          with open('sockets.csv') as f:
+              points = {(float(r['X mm']),float(r['Y mm'])) for r in csv.DictReader(f)}
+          assert len(points)==348 and dots==points
+          print("Printable A4 template matches all socket holes")
           raw = [f for f in Path('/tmp/fab').glob('*') if f.suffix not in ('.drl','.gbrjob')]
           found = {k for f in raw for k in f.read_text(errors='replace').splitlines() if 'FileFunction,Copper' in k}
           print("Copper films",sorted(found))
