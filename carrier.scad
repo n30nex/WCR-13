@@ -1,4 +1,4 @@
-// WCR-13  A2   |   Mechanical fit model in mm
+// WCR-13  A3   |   Mechanical fit model in mm
 // Use mode="assembly", "tray" or "cover". Parts export in print orientation.
 // Origin at the PCB corner next to X1. Y increases toward X2. View from +Z.
 // Confirm stack heights, antenna clearances and tolerances before printing.

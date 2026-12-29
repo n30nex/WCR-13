@@ -1,11 +1,11 @@
-name: WCR13 A2 KiCad and fit checks
+name: WCR13 A3 KiCad and fit checks
 on:
   push:
-    branches: ['codex/wcr13-a2']
+    branches: ['codex/wcr13-a3']
 permissions:
   contents: read
 concurrency:
-  group: wcr13-a2-only
+  group: wcr13-a3-only
   cancel-in-progress: true
 jobs:
   layout-review:
@@ -29,7 +29,7 @@ jobs:
           python3 - <<'PY'
           import pcbnew as k
           b = k.LoadBoard('WCR13.kicad_pcb')
-          assert b.GetCopperLayerCount() == 6 and len(b.Zones()) == 7
+          assert b.GetCopperLayerCount() == 4 and len(b.Zones()) == 7
           refs = {p.GetReference():p for p in b.GetFootprints()}
           for idx in range(1, 11):
               ref = f'M{idx:02d}'
@@ -89,7 +89,7 @@ jobs:
               assert nets(f'L{i+1}')=={'1':prefix+'SW','2':rail}
               assert nets(f'C{65+7*i}')=={'1':prefix+'BOOT','2':prefix+'SW'}
               assert nets(f'R{87+5*i}')=={'1':prefix+'FB','2':rail}
-          print("A2 outline, 252 footprints, 348 socket pads, net map and three power stages verified")
+          print("A3 outline, 252 footprints, 348 socket pads, net map and three power stages verified")
           PY
           cp -r WCR13.pretty fp-lib-table sym-lib-table WCR13.kicad_* /tmp/wcr13/
           cp *.csv *.md *.svg /tmp/wcr13/
@@ -101,7 +101,7 @@ jobs:
           kicad-cli sch erc -o /tmp/wcr13/erc.rpt WCR13.kicad_sch
           kicad-cli pcb drc --schematic-parity -o /tmp/wcr13/parity.rpt WCR13.kicad_pcb
           head -n 25 /tmp/wcr13/erc.rpt
-          head -n 150 /tmp/wcr13/parity.rpt
+          head -n 220 /tmp/wcr13/parity.rpt
           tail -n 20 /tmp/wcr13/parity.rpt
           grep -h '^\[' /tmp/wcr13/{parity,erc}.rpt | cut -d']' -f1 | sort | uniq -c | sort -nr || true
           if grep -q '^\[' /tmp/wcr13/{parity,erc}.rpt; then exit 1; fi
@@ -113,7 +113,7 @@ jobs:
             test -s /tmp/wcr13/$model.stl
           done
           openscad --hardwarnings -o /tmp/wcr13/assembly.csg carrier.scad
-          kicad-cli pcb export gerbers -l F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,F.Paste,B.Paste,Edge.Cuts -o /tmp/fab/ WCR13.kicad_pcb
+          kicad-cli pcb export gerbers -l F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,F.Paste,B.Paste,Edge.Cuts -o /tmp/fab/ WCR13.kicad_pcb
           kicad-cli pcb export drill --excellon-separate-th -o /tmp/fab/ WCR13.kicad_pcb
           ls -lh /tmp/fab
           test "$(find /tmp/fab -name '*.drl' | wc -l)" -ge 2
@@ -131,16 +131,16 @@ jobs:
           raw = [f for f in Path('/tmp/fab').glob('*') if f.suffix not in ('.drl','.gbrjob')]
           found = {k for f in raw for k in f.read_text(errors='replace').splitlines() if 'FileFunction,Copper' in k}
           print("Copper films",sorted(found))
-          assert len(found)==6
+          assert len(found)==4
           for name in ['assembly.csg','tray.stl','cover.stl','erc.rpt','parity.rpt','placement.pdf','schematic.pdf','socket-fit-A4.svg','owner-kit.csv']:
               assert (Path('/tmp/wcr13') / name).stat().st_size > 0
           PY
-          (cd /tmp/fab && zip -q /tmp/wcr13/WCR13-A2-prototype-review.zip *)
-          (cd /tmp/wcr13 && zip -T WCR13-A2-prototype-review.zip && sha256sum WCR13-A2-prototype-review.zip tray.stl cover.stl WCR13.kicad_pcb WCR13.kicad_sch > SHA256SUMS && cat SHA256SUMS)
+          (cd /tmp/fab && zip -q /tmp/wcr13/WCR13-A3-prototype-review.zip *)
+          (cd /tmp/wcr13 && zip -T WCR13-A3-prototype-review.zip && sha256sum WCR13-A3-prototype-review.zip tray.stl cover.stl WCR13.kicad_pcb WCR13.kicad_sch > SHA356SUMS && cat SHA356SUMS)
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: WCR13-A2-engineering-review
+          name: WCR13-A3-engineering-review
           path: /tmp/wcr13/
           retention-days: 30
           if-no-files-found: ignore
