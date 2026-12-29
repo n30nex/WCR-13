@@ -6,5 +6,10 @@ def share(name, data):
     encoded=base64.b64encode(data).decode('ascii')
     for i in range(0,len(encoded),7800):
         print('PIC|'+name+'|'+encoded[i:i+7800])
-for p in sorted(Path('/tmp/render').glob('*-check.jpg')):share(p.name,p.read_bytes())
-for p in sorted(Path('/tmp/report').glob('*.pdf')):share(p.name,p.read_bytes())
+p=Path('/tmp/report/WCR-13-comparison.jpg')
+share(p.name,p.read_bytes())
+with Image.open(p) as im:
+    im.thumbnail((940,940),Image.Resampling.LANCZOS)
+    b=io.BytesIO()
+    im.save(b,format='JPEG',quality=89)
+    share('small-'+p.name,b.getvalue())

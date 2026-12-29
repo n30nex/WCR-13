@@ -2,7 +2,7 @@ name: Visual reports from reviewed figures
 on:
   push:
     branches: ['codex/wcr13-reports']
-    paths: ['report-tools/**', '.github/workflows/visual-reports.yml', 'reports/*.png', 'reports/*.jpg']
+    paths: ['report-tools/**', '.github/workflows/visual-reports.yml', 'reports/*.png', 'reports/P1-*.jpg', 'reports/A4-*.jpg']
 permissions:
   contents: read
 concurrency:
@@ -28,6 +28,8 @@ jobs:
           (cd reports && sha256sum -c SHA256SUMS)
           cp reports/*.jpg reports/*.png /tmp/report/
           python3 report-tools/report.py
+          (cd reports && sha256sum -c PDF-SHA256SUMS)
+          python3 report-tools/compare.py
           python3 report-tools/proof.py
           cd /tmp/report
           sha256sum *.pdf *.jpg *.png > SHA256SUMS
