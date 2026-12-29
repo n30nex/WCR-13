@@ -1,5 +1,5 @@
-// WCR-13  A3   |   Mechanical fit model in mm
-// Use mode="assembly", "tray" or "cover". Parts export in print orientation.
+// WCR-13  A4   |   Mechanical fit model in mm
+// Use mode="assembly", "tray", "cover" or "cradle". Parts export in print orientation.
 // Origin at the PCB corner next to X1. Y increases toward X2. View from +Z.
 // Confirm stack heights, antenna clearances and tolerances before printing.
 mode="assembly";
@@ -9,7 +9,7 @@ h=160;
 base=2.6;
 boss=6;
 pcb=1.6;
-free=31;
+free=34;
 roof=2.4;
 floorZ=base+boss;
 faceZ=floorZ+pcb;
@@ -17,6 +17,29 @@ roofZ=faceZ+free;
 edgeX=3.5;
 edgeY=11;
 mount=3.5;
+// Optional removable strap tray. Measure the unit before printing.
+showCradle=false;
+unit=[88,56];
+play=.6;
+rail=1.8;
+slot=12;
+dock=[142,80];
+cx=unit[0]+2*play;
+cy=unit[1]+2*play+2*rail;
+module cradle(){
+    assert(cx<90 && cy<65,"Check clearance to the J3 opening, switch and vents before enlarging");
+    difference(){
+        union(){
+            translate([-cx/2,-cy/2,0])cube([cx,cy,2.4]);
+            for (side=[-1,1]) translate([0,side*(cy-rail)/2,5.5])
+                cube([cx-6,rail,6.4],center=true);
+        }
+        // Slots through base, beside each rail. Route straps below the tray.
+        for(x=[-cx*.27,cx*.27])for(side=[-1,1])
+            translate([x,side*(cy/2-rail-2.0),1.2])cube([slot,2.6,5],center=true);
+        translate([0,0,1]) cube([cx*.28,cy*.6,5],center=true);
+    }
+}
 // Change only after measuring the seated SDR and its plug centre.
 sdrX=81.65;
 sdrY=81.5;
@@ -56,9 +79,11 @@ module cover(){
         }
         corners() translate([0,0,-1]) cylinder(d=mount,h=free+roof+2);
         translate([sdrX-opening[0]/2,sdrY-opening[1]/2,-1]) cube([opening[0],opening[1],roof+2]);
+        // Top actuator on SW1. Right side left open.
+        translate([188,84,-1])cube([20,16,roof+2]);
         for(y=[8,49,91,132]) for(i=[0:23]){
             x=21+i*7;
-            if(y+20<sdrY-opening[1]/2-5 || y>sdrY+opening[1]/2+5 || abs(x-sdrX)>opening[0]/2+5)
+            if((x<184 || y!=91) && (y+20<sdrY-opening[1]/2-5 || y>sdrY+opening[1]/2+5 || abs(x-sdrX)>opening[0]/2+5))
                 hull() for(yy=[y,y+20]) translate([x,yy,-1]) cylinder(d=4.5,h=6);
         }
     }
@@ -91,8 +116,8 @@ module board(){
     for(y=[50.73,116.73]) component(8.15,y,faceZ,3.9,4.9,1.75,"#192328");
     component(sdrX,sdrY,faceZ,7,14.65,13.7,"silver");
     // C50 assembly envelope, including its lands. Confirm actual height.
-    component(74.1,88.18,faceZ,6.4,5.4,7,"#53595d");
-    // Illustrative receiver and antenna, excluded from both print exports.
+    component(74.1,88.18,faceZ,7.1,5.4,7,"#53595d");
+    // Illustrative receiver and antenna, excluded from all print exports.
     component(sdrX,sdrY,faceZ+13.7,body[0],body[1],body[2],"#384348");
     translate([sdrX,sdrY,faceZ+13.7+body[2]]){
         color("#c19847") cylinder(d=7,h=8);
@@ -100,7 +125,10 @@ module board(){
     }
     component(3.2,81,faceZ,7.3,8.94,3.6,"silver");
     component(w-3.2,80,faceZ,7.3,8.94,3.6,"silver");
-    for(x=[50,108]) component(x,80,faceZ,9,9,1,"#192328");
+    component(50,81.75,faceZ,6,6,1,"#192328");
+    component(186,80,faceZ,4,4,1,"#192328");
+    component(196.45,91.3,faceZ,8.8,3.9,4,"silver");
+    component(196.45,91.3,faceZ+4,3,2,3,"#192328");
     for(p=[[179,55.6],[179,99.4],[159,78]]) {
         component(p[0],p[1],faceZ,3,3,1,"#192328");
         component(p[0]-2.655,p[1]+6.65,faceZ,7,6.6,3.2,"#536065");
@@ -108,8 +136,11 @@ module board(){
 }
 if(mode=="tray") tray();
 else if(mode=="cover") cover();
+else if(mode=="cradle") cradle();
 else {
     color("#233846")tray();
     board();
+    // Allow 3 mm for pads under the optional cradle, in the unvented strip.
+    if(showCradle) color("#54758c")translate([dock[0],dock[1],roofZ+roof+3])cradle();
     color([.27,.53,.64,.30])translate([0,0,roofZ+roof])mirror([0,0,1])cover();
 }
