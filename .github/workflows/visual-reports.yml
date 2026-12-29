@@ -1,43 +1,38 @@
-name: WCR visual reports
+name: Visual reports from reviewed figures
 on:
   push:
     branches: ['codex/wcr13-reports']
-    paths: ['report-tools/**', '.github/workflows/visual-reports.yml']
+    paths: ['report-tools/**', '.github/workflows/visual-reports.yml', 'reports/*.png', 'reports/*.jpg']
 permissions:
   contents: read
 concurrency:
   group: wcr-reports
   cancel-in-progress: true
 jobs:
-  images:
+  reports:
     runs-on: ubuntu-24.04
     container: debian:trixie-slim
-    timeout-minutes: 24
+    timeout-minutes: 10
     steps:
-      - name: Install KiCad and rendering tools
+      - name: Setup PDF tools
         run: |
           apt-get -qq update
-          apt-get install -y -qq --no-install-recommends kicad git ca-certificates poppler-utils python3-pil python3-reportlab fonts-dejavu-core fonts-lato blender > /tmp/install.log
-          kicad-cli version
-          blender -b -noaudio --python-expr "import bpy; print('PCB CYCLES',bpy.app.build_options.cycles); print('PCB OIDN',getattr(bpy.app.build_options,'openimagedenoise','unknown'))"
+          apt-get install -y -qq --no-install-recommends git ca-certificates poppler-utils python3-pil python3-reportlab fonts-dejavu-core fonts-lato > /tmp/install.log
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Refill, check and plot actual boards
+      - name: Check the 14 images and typeset both reports
         run: |
-          mkdir -p /tmp/render /tmp/report
-          python3 report-tools/planes.py
-      - name: Build original component envelopes and render fitted and populated views
-        shell: bash
-        run: |
-          set -eo pipefail
-          blender -b -noaudio --python-exit-code 1 --python report-tools/blender.py | grep -v ' | '
-      - name: Package views for inspection
-        if: always()
-        run: python3 report-tools/proof.py
+          set -eu
+          mkdir -p /tmp/report /tmp/render
+          (cd reports && sha256sum -c SHA256SUMS)
+          cp reports/*.jpg reports/*.png /tmp/report/
+          python3 report-tools/report.py
+          python3 report-tools/proof.py
+          cd /tmp/report
+          sha256sum *.pdf *.jpg *.png > SHA256SUMS
       - uses: actions/upload-artifact@v5
-        if: always()
         with:
-          name: WCR-visuals
+          name: WCR-13-visual-reports
           path: /tmp/report/
           retention-days: 30
