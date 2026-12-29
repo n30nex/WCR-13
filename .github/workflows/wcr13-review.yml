@@ -33,7 +33,7 @@ jobs:
           refs = {p.GetReference():p for p in b.GetFootprints()}
           for idx in range(1, 11):
               ref = f'M{idx:02d}'
-              pins = {int(p.GetNumber()):p.GetNetname() for p in refs[ref].Pads()}
+              pins = {int(p.GetNumber()):p.GetNetname() for p in refs[ref].Pads() if p.GetNumber()}
               expected = {14:'/SW_'+ref, 15:'/GND', 17:'/GND', 28:'/GND', 29:'/'+ref+'_DP0', 30:'/'+ref+'_DM0', 31:'/GND'}
               assert len(pins) == 32 and all(pins[i]==net for i,net in expected.items())
               assert all(n.startswith('unconnected-') for i,n in pins.items() if i not in expected)
@@ -80,9 +80,10 @@ jobs:
           assert {ref for qty,v,p,rs in table('parts') for ref in rs.split()}=={r for r in refs if not r.startswith(('H','TP'))}
           for i,rail in enumerate(['/5V_TOP','/5V_BOT','/3V3_HUB']):
               def nets(ref):
-                  return {p.GetNumber():p.GetNetname() for p in refs[ref].Pads()}
+                  return {p.GetNumber():p.GetNetname() for p in refs[ref].Pads() if p.GetNumber()}
               prefix=f'/P{i}_'
               pins=nets(f'U{4+i}')
+              assert len([p for p in refs[f'U{4+i}'].Pads() if not p.GetNumber() and p.IsOnLayer(k.F_Paste)])==4
               assert pins['5'].startswith('unconnected-') and len(pins)==10
               assert [pins[str(n)] for n in (1,2,3,4,6,7,8,9,10)] == [prefix+'EN',prefix+'FB','/GND','/RESET_N',prefix+'SW',prefix+'BOOT','/15V_SYS','/GND','/GND']
               assert nets(f'L{i+1}')=={'1':prefix+'SW','2':rail}
