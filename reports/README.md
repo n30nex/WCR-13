@@ -1,6 +1,6 @@
 # WCR-13 visual reports
 
-[C5-Power-P1.pdf](C5-Power-P1.pdf) · [WCR-13-A4-Full.pdf](WCR-13-A4-Full.pdf)
+[C5-Power-P1.pdf](C5-Power-P1.pdf) · [WCR-13-A4-Full.pdf](WCR-13-A4-Full.pdf) · [Side-by-side comparison](WCR-13-comparison.jpg)
 
 Two five-page design reviews based on [the checked KiCad revision](https://github.com/n30nex/WCR-13/tree/13e513dddd1d51447c1ed33db0ff0503085dfb38). Each includes a fitted carrier, an example populated assembly, both PCB surfaces, every copper layer and the five-board cost model.
 
