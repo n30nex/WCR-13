@@ -181,6 +181,7 @@ jobs:
           print("A4 outline, 208 footprints, 348 socket pads, net map and three power stages verified")
           PY
           python3 quote/estimate.py
+          python3 quote/budget.py
           cp -r WCR13.pretty fp-lib-table sym-lib-table WCR13.kicad_* /tmp/wcr13/
           cp *.csv *.md *.svg /tmp/wcr13/
           cp -r quote /tmp/wcr13/
