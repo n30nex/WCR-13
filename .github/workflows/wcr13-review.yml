@@ -73,6 +73,17 @@ jobs:
                   dx = max(bb.GetX()-pt.x,0,pt.x-bb.GetRight())
                   dy = max(bb.GetY()-pt.y,0,pt.y-bb.GetBottom())
                   assert math.hypot(dx,dy) >= via.GetDrillValue()/2 + k.FromMM(.10), (ref,pin,pt)
+          # Check the intended 2D assembly envelopes around the new upright socket.
+          def centre(ref):
+              p = refs[ref].GetPosition()
+              return k.ToMM(p.x)-52, k.ToMM(p.y)-23
+          sx,sy = centre('J3')
+          assert math.isclose(sx,81.65) and math.isclose(sy,81.5)
+          for ref,w,h in [('C50',6.4,5.4),('D2',3.85,3.0)]:
+              x,y = centre(ref)
+              gap = max(abs(sx-x)-(7+w)/2,abs(sy-y)-(14.65+h)/2)
+              print(f'J3 to {ref} envelope gap {gap:.2f} mm')
+              assert gap >= .5
           print('Verified J3 nets, 14 current limit networks and via drill separation from front lands',len(drills))
           print('Verified ten C5 sockets, two switched XIAO UART links and vertical USB-A')
           k.ZONE_FILLER(b).Fill(b.Zones())

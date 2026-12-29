@@ -156,7 +156,7 @@
 "C49","bypass","17.35","91.2","Port A1","C_0603","100nF 50V X7R"
 "R72","default off","17.35","92.85","Port A1","R_0603","100k"
 "R73","fault pullup","24.7","92.85","Port A1","R_0603","10k 1%"
-"C50","VBUS reservoir","75.95","88.18","Port A1","C_D5","150uF 10V low ESR"
+"C50","VBUS reservoir","74.1","88.18","Port A1","C_D5","150uF 10V low ESR"
 "U16","protected port A7","21","44.2","Port A7","SOT26_AP","AP22653W6-7"
 "R74","limit set","24.7","44.2","Port A7","R_0603","41.2k 1%"
 "C51","bypass","17.35","44.2","Port A7","C_0603","100nF 50V X7R"

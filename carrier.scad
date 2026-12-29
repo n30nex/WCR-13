@@ -90,6 +90,8 @@ module board(){
     }
     for(y=[50.73,116.73]) component(8.15,y,faceZ,3.9,4.9,1.75,"#192328");
     component(sdrX,sdrY,faceZ,7,14.65,13.7,"silver");
+    // C50 assembly envelope, including its lands. Confirm actual height.
+    component(74.1,88.18,faceZ,6.4,5.4,7,"#53595d");
     // Illustrative receiver and antenna, excluded from both print exports.
     component(sdrX,sdrY,faceZ+13.7,body[0],body[1],body[2],"#384348");
     translate([sdrX,sdrY,faceZ+13.7+body[2]]){
