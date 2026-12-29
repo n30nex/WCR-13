@@ -41,13 +41,25 @@ jobs:
               pins = list(refs[ref].Pads())
               assert len(pins)==14 and all(p.GetNetname().startswith('unconnected-') for p in pins)
           print('Verified 10 two-row C5 sockets and 2 isolated mesh sockets')
+          k.ZONE_FILLER(b).Fill(b.Zones())
+          k.SaveBoard("WCR13.kicad_pcb", b)
+          PY
+          pincheck=0
+          python3 - <<'PY' || pincheck=$?
+          import pcbnew as k
+          b = k.LoadBoard('WCR13.kicad_pcb')
+          refs = {p.GetReference():p for p in b.GetFootprints()}
           import csv
           from pathlib import Path
           def table(name):
               with open(name + ".csv") as f:
                   return list(csv.reader(f))[1:]
-          edge = b.GetBoardEdgesBoundingBox()
-          assert [round(k.ToMM(v), 1) for v in (edge.GetWidth(),edge.GetHeight())]==[202,160]
+          edges = [d for d in b.GetDrawings() if d.GetLayer()==k.Edge_Cuts]
+          assert len(edges)==1
+          edge = edges[0]
+          ends = [(k.ToMM(p.x),k.ToMM(p.y)) for p in [edge.GetStart(),edge.GetEnd()]]
+          print("Outline corners (mm)",ends)
+          assert ends == [(52.0,23.0),(254.0,183.0)],ends
           assert len(refs) == len(table('placement')) == 252
           for ref,_,x,y,*rest in table('placement'):
               at = refs[ref].GetPosition()
@@ -77,8 +89,6 @@ jobs:
               assert nets(f'C{65+7*i}')=={'1':prefix+'BOOT','2':prefix+'SW'}
               assert nets(f'R{87+5*i}')=={'1':prefix+'FB','2':rail}
           print("A2 outline, 252 footprints, 348 socket pads, net map and three power stages verified")
-          k.ZONE_FILLER(b).Fill(b.Zones())
-          k.SaveBoard("WCR13.kicad_pcb", b)
           PY
           cp -r WCR13.pretty fp-lib-table sym-lib-table WCR13.kicad_* /tmp/wcr13/
           cp *.csv *.md *.svg /tmp/wcr13/
@@ -92,6 +102,7 @@ jobs:
           tail -n 20 /tmp/wcr13/parity.rpt
           grep -h '^\[' /tmp/wcr13/{parity,erc}.rpt | cut -d']' -f1 | sort | uniq -c | sort -nr || true
           if grep -q '^\[' /tmp/wcr13/{parity,erc}.rpt; then exit 1; fi
+          test "$pincheck" = 0
           test -s carrier.scad
           cp carrier.scad /tmp/wcr13/
           for model in tray cover; do
