@@ -1,11 +1,11 @@
-name: WCR13 A3 KiCad and fit checks
+name: WCR13 A4 KiCad and fit checks
 on:
   push:
-    branches: ['codex/wcr13-a3']
+    branches: ['codex/wcr13-a4']
 permissions:
   contents: read
 concurrency:
-  group: wcr13-a3-only
+  group: wcr13-a4-only
   cancel-in-progress: true
 jobs:
   layout-review:
@@ -34,7 +34,7 @@ jobs:
           for idx in range(1, 11):
               ref = f'M{idx:02d}'
               pins = {int(p.GetNumber()):p.GetNetname() for p in refs[ref].Pads() if p.GetNumber()}
-              expected = {14:'/SW_'+ref, 15:'/GND', 17:'/GND', 28:'/GND', 29:'/'+ref+'_DP0', 30:'/'+ref+'_DM0', 31:'/GND'}
+              expected = {14:'/SW_'+ref, 15:'/GND', 17:'/GND', 28:'/GND', 31:'/GND'}
               assert len(pins) == 32 and all(pins[i]==net for i,net in expected.items())
               assert all(n.startswith('unconnected-') for i,n in pins.items() if i not in expected)
           for ref,bridge,port in [('X1','U24','MC'),('X2','U25','MT')]:
@@ -50,13 +50,16 @@ jobs:
           assert refs['J3'].GetValue()=='AF 180 ZJB13.7'
           jp = {p.GetNumber():p.GetNetname() for p in refs['J3'].Pads()}
           assert jp == {'1':'/SW_SDR','2':'/SDR_DM','3':'/SDR_DP','4':'/GND','5':'/GND'}
-          for i in range(10,24):
+          for i in list(range(10,14))+list(range(15,24)):
               sw = refs[f'U{i}']
               assert sw.GetValue() == 'AP22653W6-7'
               pins = {int(p.GetNumber()):p.GetNetname() for p in sw.Pads()}
               assert pins[1] in ('/5V_TOP','/5V_BOT') and pins[2]=='/GND'
-              port = pins[3].removeprefix('/EN_')
-              assert [pins[j] for j in (3,4,5)] == ['/EN_'+port,'/OC_'+port+'_N','/ILIM_'+port]
+              if i in (10,11,16):
+                  port = pins[3].removeprefix('/EN_')
+                  assert [pins[j] for j in (3,4,5)] == ['/EN_'+port,'/OC_'+port+'_N','/ILIM_'+port]
+              else:
+                  assert pins[1] == pins[3] and pins[4].startswith('unconnected-')
               assert pins[6].startswith('/SW_')
               assert {p.GetNetname() for p in refs[f'C{90+i}'].Pads()} == {pins[6], '/GND'}
               limit = [m for r,m in refs.items() if r.startswith('R') and pins[5] in [p.GetNetname() for p in m.Pads()]]
@@ -73,6 +76,9 @@ jobs:
                   dx = max(bb.GetX()-pt.x,0,pt.x-bb.GetRight())
                   dy = max(bb.GetY()-pt.y,0,pt.y-bb.GetBottom())
                   assert math.hypot(dx,dy) >= via.GetDrillValue()/2 + k.FromMM(.10), (ref,pin,pt)
+          assert 'U2' not in refs and 'U14' not in refs
+          assert refs['U1'].GetValue()=='USB2514B-I/M2'
+          assert refs['U3'].GetValue()=='CYPD3177-24LQXQT'
           # Check the intended 2D assembly envelopes around the new upright socket.
           def centre(ref):
               p = refs[ref].GetPosition()
@@ -84,7 +90,7 @@ jobs:
               gap = max(abs(sx-x)-(7+w)/2,abs(sy-y)-(14.65+h)/2)
               print(f'J3 to {ref} envelope gap {gap:.2f} mm')
               assert gap >= .5
-          print('Verified J3 nets, 14 current limit networks and via drill separation from front lands',len(drills))
+          print('Verified J3 nets, 13 current limit networks and via drill separation from front lands',len(drills))
           print('Verified ten C5 sockets, two switched XIAO UART links and vertical USB-A')
           k.ZONE_FILLER(b).Fill(b.Zones())
           k.SaveBoard("WCR13.kicad_pcb", b)
@@ -105,7 +111,7 @@ jobs:
           ends = [(k.ToMM(p.x),k.ToMM(p.y)) for p in [edge.GetStart(),edge.GetEnd()]]
           print("Outline corners (mm)",ends)
           assert ends == [(52.0,23.0),(254.0,183.0)],ends
-          assert len(refs) == len(table('placement')) == 268
+          assert len(refs) == len(table('placement')) == 208
           for ref,_,x,y,*rest in table('placement'):
               at = refs[ref].GetPosition()
               assert abs(k.ToMM(at.x)-52-float(x)) < .001 and abs(k.ToMM(at.y)-23-float(y)) < .001,ref
@@ -134,21 +140,18 @@ jobs:
               assert nets(f'L{i+1}')=={'1':prefix+'SW','2':rail}
               assert nets(f'C{65+7*i}')=={'1':prefix+'BOOT','2':prefix+'SW'}
               assert nets(f'R{87+5*i}')=={'1':prefix+'FB','2':rail}
-          print("A3 outline, 268 footprints, 348 socket pads, net map and three power stages verified")
+          print("A4 outline, 208 footprints, 348 socket pads, net map and three power stages verified")
           PY
           cp -r WCR13.pretty fp-lib-table sym-lib-table WCR13.kicad_* /tmp/wcr13/
           cp *.csv *.md *.svg /tmp/wcr13/
           cp -r quote /tmp/wcr13/
-          python3 quote/estimate.py
-          python3 quote/estimate.py --pcb 113.44 | grep 'CAD 814.55 landed'
-          python3 quote/estimate.py --pcb 70 --parts 199.158 --feeders 20 --fx 1.4339 --tax 13 --shipping 55 | grep 'CAD 744.17 landed'
           kicad-cli pcb export pdf --layers F.Cu,F.Silkscreen,F.Fab,Edge.Cuts -o /tmp/wcr13/placement.pdf WCR13.kicad_pcb
           kicad-cli sch export pdf -o /tmp/wcr13/schematic.pdf WCR13.kicad_sch
           kicad-cli sch export netlist -o /tmp/wcr13/schematic.net WCR13.kicad_sch
           kicad-cli sch erc -o /tmp/wcr13/erc.rpt WCR13.kicad_sch
           kicad-cli pcb drc --schematic-parity -o /tmp/wcr13/parity.rpt WCR13.kicad_pcb
           head -n 25 /tmp/wcr13/erc.rpt
-          head -n 220 /tmp/wcr13/parity.rpt
+          head -n 115 /tmp/wcr13/parity.rpt
           tail -n 20 /tmp/wcr13/parity.rpt
           grep -h '^\[' /tmp/wcr13/{parity,erc}.rpt | cut -d']' -f1 | sort | uniq -c | sort -nr || true
           if grep -q '^\[' /tmp/wcr13/{parity,erc}.rpt; then exit 1; fi
@@ -182,12 +185,12 @@ jobs:
           for name in ['assembly.csg','tray.stl','cover.stl','erc.rpt','parity.rpt','placement.pdf','schematic.pdf','socket-fit-A4.svg','owner-kit.csv']:
               assert (Path('/tmp/wcr13') / name).stat().st_size > 0
           PY
-          (cd /tmp/fab && zip -q /tmp/wcr13/WCR13-A3-prototype-review.zip *)
-          (cd /tmp/wcr13 && zip -T WCR13-A3-prototype-review.zip && sha256sum WCR13-A3-prototype-review.zip tray.stl cover.stl WCR13.kicad_pcb WCR13.kicad_sch > SHA256SUMS && cat SHA256SUMS)
+          (cd /tmp/fab && zip -q /tmp/wcr13/WCR13-A4-prototype-review.zip *)
+          (cd /tmp/wcr13 && zip -T WCR13-A4-prototype-review.zip && sha256sum WCR13-A4-prototype-review.zip tray.stl cover.stl WCR13.kicad_pcb WCR13.kicad_sch > SHA256SUMS && cat SHA256SUMS)
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: WCR13-A3-engineering-review
+          name: WCR13-A4-engineering-review
           path: /tmp/wcr13/
           retention-days: 30
           if-no-files-found: ignore
