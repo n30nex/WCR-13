@@ -9,7 +9,7 @@ out=Path('/tmp/report')
 scale=20
 def run(*args):
     sp.run([str(x) for x in args],check=True)
-helptext=sp.check_output(['kicad-cli','pcb','export','pdf','--help'],text=True)
+helptext=sp.run(['kicad-cli','pcb','export','pdf','--help'],stdout=sp.PIPE,stderr=sp.STDOUT,text=True).stdout
 print(helptext,flush=True)
 def film(layer):
     name=cache/(tag+layer+'.pdf')

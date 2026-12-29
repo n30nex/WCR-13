@@ -27,6 +27,11 @@ jobs:
         run: |
           mkdir -p /tmp/render /tmp/report
           python3 report-tools/planes.py
+      - name: Build original component envelopes and render fitted and populated views
+        shell: bash
+        run: |
+          set -eo pipefail
+          blender -b -noaudio --python-exit-code 1 --python report-tools/blender.py | grep -v ' | '
       - name: Package views for inspection
         if: always()
         run: python3 report-tools/proof.py
