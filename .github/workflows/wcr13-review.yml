@@ -21,6 +21,29 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Verify C5 Power P1 independently
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/wcr13
+          cp -r C5-Power /tmp/wcr13/
+          cd /tmp/wcr13/C5-Power
+          mkdir /tmp/p1-cam
+          python3 check.py
+          kicad-cli sch erc -o erc.rpt C5-Power.kicad_sch
+          kicad-cli pcb drc --schematic-parity -o parity.rpt C5-Power.kicad_pcb
+          head -n 42 erc.rpt
+          head -n 62 parity.rpt
+          if grep -q '^\[' erc.rpt parity.rpt; then exit 1; fi
+          kicad-cli sch export pdf -o schematic.pdf C5-Power.kicad_sch
+          kicad-cli pcb export pdf --layers F.Cu,F.Silkscreen,F.Fab,Edge.Cuts -o placement.pdf C5-Power.kicad_pcb
+          kicad-cli pcb export gerbers -l F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,F.Paste,Edge.Cuts -o /tmp/p1-cam/ C5-Power.kicad_pcb
+          kicad-cli pcb export drill --excellon-separate-th -o /tmp/p1-cam/ C5-Power.kicad_pcb
+          test "$(find /tmp/p1-cam -name '*.drl' | wc -l)" -ge 2
+          test "$(grep -l 'FileFunction,Copper' /tmp/p1-cam/*.g* | wc -l)" -eq 2
+          (cd /tmp/p1-cam && zip -q /tmp/wcr13/C5-Power/C5-Power-P1-prototype-review.zip *)
+          zip -T C5-Power-P1-prototype-review.zip
+          sha256sum C5-Power-P1-prototype-review.zip C5-Power.kicad_pcb C5-Power.kicad_sch > SHA256SUMS
       - name: Refill copper, verify and export prototype drawings
         shell: bash
         run: |
