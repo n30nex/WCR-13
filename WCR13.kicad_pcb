@@ -3758,6 +3758,7 @@
 (segment (start 87.8 99.3)(end 86.5 100.6)(width 0.16)(layer "B.Cu")(net 95))
 (segment (start 86.5 100.6)(end 86.5 105.2)(width 0.16)(layer "B.Cu")(net 95))
 (segment (start 86.5 105.2)(end 76.6 115.1)(width 0.16)(layer "B.Cu")(net 95))
+(segment (start 224.53 90.98)(end 225.13 90.98)(width 0.55)(layer "F.Cu")(net 149))
 (via (at 232.7 94.8)(size 0.55)(drill 0.25)(layers "F.Cu" "B.Cu")(net 133))
 (via (at 232.7 96.1)(size 0.55)(drill 0.25)(layers "F.Cu" "B.Cu")(net 133))
 (via (at 232.7 97.3)(size 0.55)(drill 0.25)(layers "F.Cu" "B.Cu")(net 133))

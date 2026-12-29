@@ -79,6 +79,21 @@ jobs:
           assert 'U2' not in refs and 'U14' not in refs
           assert refs['U1'].GetValue()=='USB2514B-I/M2'
           assert refs['U3'].GetValue()=='CYPD3177-24LQXQT'
+          def ordered(r, *nums):
+              pins = {p.GetNumber():p.GetNetname() for p in refs[r].Pads() if p.GetNumber()}
+              return [pins[str(n)] for n in nums]
+          assert ordered('SW1',1,2)==['/GATE_ARM','/PD_ENABLE_N']
+          assert ordered('R85',1,2)==['/PD_GATE','/GATE_ARM']
+          for r in ['C59','R86']:
+              assert ordered(r,1,2)==['/PD_GATE','/VBUS_IN']
+          assert ordered('U3',1,2,3,5,6,11,14,15,18)==['/PD_MIN','/PD_MAX','/PD_ENABLE_N','/PD_COARSE','/GND','/PD_SW','/CC2','/CC1','/VBUS_IN']
+          for i,net in enumerate(['/PD_MIN','/PD_MAX','/PD_COARSE']):
+              hi,lo=[(80,81),(82,83),(105,106)][i]
+              assert ordered(f'R{hi}',1,2)==['/VDDD',net] and ordered(f'R{lo}',1,2)==['/GND',net]
+              assert all(refs[f'R{r}'].GetValue()=='5.1k 1%' for r in (hi,lo))
+          assert ordered('F9',1,2)==['/PD_SW','/15V_SYS']
+          assert ordered('U1',1,2,3,4,6,7,8,9)==['/MC_DM','/MC_DP','/MT_DM','/MT_DP','/DN3_M_DIS','/DN3_P_DIS','/SDR_DM','/SDR_DP']
+          print('USB map, contract straps and load control verified')
           # Check the intended 2D assembly envelopes around the new upright socket.
           def centre(ref):
               p = refs[ref].GetPosition()
@@ -142,6 +157,7 @@ jobs:
               assert nets(f'R{87+5*i}')=={'1':prefix+'FB','2':rail}
           print("A4 outline, 208 footprints, 348 socket pads, net map and three power stages verified")
           PY
+          python3 quote/estimate.py
           cp -r WCR13.pretty fp-lib-table sym-lib-table WCR13.kicad_* /tmp/wcr13/
           cp *.csv *.md *.svg /tmp/wcr13/
           cp -r quote /tmp/wcr13/
