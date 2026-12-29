@@ -3,6 +3,6 @@
 (fp_text value "C_D5" (at 0 1.15)(layer "F.Fab") hide (effects (font (size 0.7 0.7)(thickness 0.12))))
 (fp_rect (start -3.2 -2.7)(end 3.2 2.7)(layer "F.Fab")(width 0.08)(fill none))
 (fp_circle (center -1.5785 0)(end -1.3285 0)(layer "F.Fab")(width .13)(fill solid))
-(pad "1" smd rect (at -2.05 0)(size 2.3 1.65)(layers "F.Cu" "F.Paste" "F.Mask"))
-(pad "2" smd rect (at 2.05 0)(size 2.3 1.65)(layers "F.Cu" "F.Paste" "F.Mask"))
+(pad "1" smd rect (at -2.15 0)(size 2.8 1.6)(layers "F.Cu" "F.Paste" "F.Mask"))
+(pad "2" smd rect (at 2.15 0)(size 2.8 1.6)(layers "F.Cu" "F.Paste" "F.Mask"))
 )
