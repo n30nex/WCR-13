@@ -1,0 +1,38 @@
+name: WCR visual reports
+on:
+  push:
+    branches: ['codex/wcr13-reports']
+    paths: ['report-tools/**', '.github/workflows/visual-reports.yml']
+permissions:
+  contents: read
+concurrency:
+  group: wcr-reports
+  cancel-in-progress: true
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    container: debian:trixie-slim
+    timeout-minutes: 24
+    steps:
+      - name: Install KiCad and rendering tools
+        run: |
+          apt-get -qq update
+          apt-get install -y -qq --no-install-recommends kicad git ca-certificates poppler-utils python3-pil python3-reportlab fonts-dejavu-core fonts-lato blender > /tmp/install.log
+          kicad-cli version
+          blender -b -noaudio --python-expr "import bpy; print('PCB CYCLES',bpy.app.build_options.cycles); print('PCB OIDN',getattr(bpy.app.build_options,'openimagedenoise','unknown'))"
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Refill, check and plot actual boards
+        run: |
+          mkdir -p /tmp/render /tmp/report
+          python3 report-tools/planes.py
+      - name: Package views for inspection
+        if: always()
+        run: python3 report-tools/proof.py
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: WCR-visuals
+          path: /tmp/report/
+          retention-days: 30
