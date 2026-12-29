@@ -1,0 +1,123 @@
+name: WCR13 A2 KiCad and fit checks
+on:
+  push:
+    branches: ['codex/wcr13-a2']
+permissions:
+  contents: read
+concurrency:
+  group: wcr13-a2-only
+  cancel-in-progress: true
+jobs:
+  layout-review:
+    runs-on: ubuntu-24.04
+    container: debian:trixie-slim
+    timeout-minutes: 12
+    steps:
+      - name: Install distribution KiCad
+        run: |
+          apt-get -qq update
+          apt-get install -y -qq --no-install-recommends kicad git ca-certificates zip unzip python3 openscad > /tmp/kicad-install.log
+          kicad-cli version
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Refill copper, verify and export prototype drawings
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/wcr13 /tmp/fab
+          python3 - <<'PY'
+          import pcbnew as k
+          b = k.LoadBoard('WCR13.kicad_pcb')
+          assert b.GetCopperLayerCount() == 6 and len(b.Zones()) == 7
+          refs = {p.GetReference():p for p in b.GetFootprints()}
+          for idx in range(1, 11):
+              ref = f'M{idx:02d}'
+              pins = {int(p.GetNumber()):p.GetNetname() for p in refs[ref].Pads()}
+              expected = {14:'/SW_'+ref, 15:'/GND', 17:'/GND', 28:'/GND', 29:'/'+ref+'_DP0', 30:'/'+ref+'_DM0', 31:'/GND'}
+              assert len(pins) == 32 and all(pins[i]==net for i,net in expected.items())
+              assert all(n.startswith('unconnected-') for i,n in pins.items() if i not in expected)
+          for ref in ['X1','X2']:
+              pins = list(refs[ref].Pads())
+              assert len(pins)==14 and all(p.GetNetname().startswith('unconnected-') for p in pins)
+          print('Verified 10 two-row C5 sockets and 2 isolated mesh sockets')
+          import csv
+          from pathlib import Path
+          def table(name):
+              with open(name + ".csv") as f:
+                  return list(csv.reader(f))[1:]
+          edge = b.GetBoardEdgesBoundingBox()
+          assert [round(k.ToMM(v), 1) for v in (edge.GetWidth(),edge.GetHeight())]==[202,160]
+          assert len(refs) == len(table('placement')) == 252
+          for ref,_,x,y,*rest in table('placement'):
+              at = refs[ref].GetPosition()
+              assert abs(k.ToMM(at.x)-52-float(x)) < .001 and abs(k.ToMM(at.y)-23-float(y)) < .001,ref
+          assert len(table('sockets'))==348
+          for ref,pad,_,_,net,x,y in table('sockets'):
+              p = next(p for p in refs[ref].Pads() if p.GetNumber()==pad)
+              at = p.GetPosition()
+              assert abs(k.ToMM(at.x)-52-float(x)) < .001 and abs(k.ToMM(at.y)-23-float(y)) < .001,(ref,pad)
+              assert p.GetNetname().startswith('unconnected-') if net=='isolated' else p.GetNetname()=='/'+net
+          wired = {}
+          for ref,f in refs.items():
+              for p in f.Pads():
+                  n=p.GetNetname()
+                  if n.startswith('/'):
+                      wired.setdefault(n[1:],set()).add(ref+'.'+p.GetNumber())
+          assert wired=={net:set(pins.split()) for net,pins in table('pin-net')}
+          assert {ref for qty,v,p,rs in table('parts') for ref in rs.split()}=={r for r in refs if not r.startswith(('H','TP'))}
+          for i,rail in enumerate(['/5V_TOP','/5V_BOT','/3V3_HUB']):
+              def nets(ref):
+                  return {p.GetNumber():p.GetNetname() for p in refs[ref].Pads()}
+              prefix=f'/P{i}_'
+              pins=nets(f'U{4+i}')
+              assert pins['5'].startswith('unconnected-') and len(pins)==10
+              assert [pins[str(n)] for n in (1,2,3,4,6,7,8,9,10)] == [prefix+'EN',prefix+'FB','/GND','/RESET_N',prefix+'SW',prefix+'BOOT','/15V_SYS','/GND','/GND']
+              assert nets(f'L{i+1}')=={'1':prefix+'SW','2':rail}
+              assert nets(f'C{65+7*i}')=={'1':prefix+'BOOT','2':prefix+'SW'}
+              assert nets(f'R{87+5*i}')=={'1':prefix+'FB','2':rail}
+          print("A2 outline, 252 footprints, 348 socket pads, net map and three power stages verified")
+          k.ZONE_FILLER(b).Fill(b.Zones())
+          k.SaveBoard("WCR13.kicad_pcb", b)
+          PY
+          cp -r WCR13.pretty fp-lib-table sym-lib-table WCR13.kicad_* /tmp/wcr13/
+          cp *.csv *.md *.svg /tmp/wcr13/
+          kicad-cli pcb export pdf --layers F.Cu,F.Silkscreen,F.Fab,Edge.Cuts -o /tmp/wcr13/placement.pdf WCR13.kicad_pcb
+          kicad-cli sch export pdf -o /tmp/wcr13/schematic.pdf WCR13.kicad_sch
+          kicad-cli sch export netlist -o /tmp/wcr13/schematic.net WCR13.kicad_sch
+          kicad-cli sch erc -o /tmp/wcr13/erc.rpt WCR13.kicad_sch
+          kicad-cli pcb drc --schematic-parity -o /tmp/wcr13/parity.rpt WCR13.kicad_pcb
+          head -n 25 /tmp/wcr13/erc.rpt
+          head -n 150 /tmp/wcr13/parity.rpt
+          tail -n 20 /tmp/wcr13/parity.rpt
+          grep -h '^\[' /tmp/wcr13/{parity,erc}.rpt | cut -d']' -f1 | sort | uniq -c | sort -nr || true
+          if grep -q '^\[' /tmp/wcr13/{parity,erc}.rpt; then exit 1; fi
+          test -s carrier.scad
+          cp carrier.scad /tmp/wcr13/
+          for model in tray cover; do
+            openscad --hardwarnings -D "mode=\"$model\"" -o /tmp/wcr13/$model.stl carrier.scad
+            test -s /tmp/wcr13/$model.stl
+          done
+          openscad --hardwarnings -o /tmp/wcr13/assembly.csg carrier.scad
+          kicad-cli pcb export gerbers -l F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,F.Paste,B.Paste,Edge.Cuts -o /tmp/fab/ WCR13.kicad_pcb
+          kicad-cli pcb export drill --excellon-separate-th -o /tmp/fab/ WCR13.kicad_pcb
+          ls -lh /tmp/fab
+          test "$(find /tmp/fab -name '*.drl' | wc -l)" -ge 2
+          python3 - <<'PY'
+          from pathlib import Path
+          raw = [f for f in Path('/tmp/fab').glob('*') if f.suffix not in ('.drl','.gbrjob')]
+          found = {k for f in raw for k in f.read_text(errors='replace').splitlines() if 'FileFunction,Copper' in k}
+          print("Copper films",sorted(found))
+          assert len(found)==6
+          for name in ['assembly.csg','tray.stl','cover.stl','erc.rpt','parity.rpt','placement.pdf','schematic.pdf','socket-fit-A4.svg','owner-kit.csv']:
+              assert (Path('/tmp/wcr13') / name).stat().st_size > 0
+          PY
+          (cd /tmp/fab && zip -q /tmp/wcr13/WCR13-A2-prototype-review.zip *)
+          (cd /tmp/wcr13 && zip -T WCR13-A2-prototype-review.zip && sha256sum WCR13-A2-prototype-review.zip tray.stl cover.stl WCR13.kicad_pcb WCR13.kicad_sch > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: WCR13-A2-engineering-review
+          path: /tmp/wcr13/
+          retention-days: 30
+          if-no-files-found: ignore
