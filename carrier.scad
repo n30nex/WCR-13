@@ -1,0 +1,93 @@
+// WCR-13  A1   |   Mechanical fit model in mm
+// Use mode="assembly", "tray" or "cover". Parts export in print orientation.
+// Origin at the PCB corner next to X1. Y increases toward X2. View from +Z.
+// Confirm stack heights, antenna clearances and tolerances before printing.
+mode="assembly";
+$fn=44;
+w=212;
+h=168;
+base=2.6;
+boss=6;
+pcb=1.6;
+free=31;
+roof=2.4;
+floorZ=base+boss;
+faceZ=floorZ+pcb;
+roofZ=faceZ+free;
+edgeX=3.5;
+edgeY=11;
+mount=3.5;
+module corners() {
+    for (x=[5,w-5]) for(y=[5,h-5]) translate([x,y,0]) children();
+}
+module plate(zr){
+    hull() for(x=[-edgeX+5,w+edgeX-5]) for(y=[-edgeY+5,h+edgeY-5])
+        translate([x,y,0]) cylinder(r=5,h=zr);
+}
+module vents(row,depth,n,width){
+    for(i=[0:n-1]) hull() for(y=[row,row+depth])
+        translate([21+i*width,y,-1]) cylinder(d=4.5,h=6);
+}
+module tray(){
+    difference(){
+        union(){
+            plate(base);
+            corners() translate([0,0,base-0.1]) cylinder(d=7,h=boss+0.1);
+            for(y=[-edgeY,h+edgeY-2]) translate([2,y,base-0.1]) cube([w-4,2,boss+1.7]);
+        }
+        corners() translate([0,0,-1]) cylinder(d=mount,h=15);
+        for(y=[21,72,123]) vents(y,24,22,8);
+    }
+}
+// This surface lies on the print bed. The roof faces upwards once installed.
+module cover(){
+    difference(){
+        union(){
+            plate(roof);
+            corners() translate([0,0,roof-.1]) cylinder(d=7,h=free+.1);
+            for(y=[-edgeY+0.2,h+edgeY-2.2]) translate([2,y,roof-.1]) cube([w-4,2,free-1]);
+            for(y=[-edgeY+2,h+edgeY-8])for(x=[-edgeX,w+edgeX-2])
+                translate([x,y,roof-.1]) cube([2,6,free-1]);
+        }
+        corners() translate([0,0,-1]) cylinder(d=mount,h=free+roof+2);
+        for(y=[10,52,97,139]) vents(y,20,25,7.1);
+    }
+}
+module component(x,y,z,dx,dy,dz,tint){
+    color(tint) translate([x-dx/2,y-dy/2,z])cube([dx,dy,dz]);
+}
+module board(){
+    color("#18544c") translate([0,0,floorZ]) difference(){
+        cube([w,h,pcb]);
+        corners() translate([0,0,-1]) cylinder(d=3.2,h=4);
+    }
+    for(i=[0:4]) for(side=[0,1]){
+        x=46+i*34;
+        y=side==0?21.25:h-21.25;
+        s=side==0?1:-1;
+        for(k=[-1,1]) component(x+k*11.43,y,faceZ,2.54,40.64,8.5,"#151d24");
+        component(x,y+6.175*s,faceZ+8.5,25.4,53.6,1.6,"#192530");
+        component(x,y-17.375*s,faceZ+10.1,18,18,3.2,"#aeb5b4");
+        component(x,y-23.875*s,faceZ+10.1,18,6.5,3.3,"#24444b");
+        for(k=[-1,1])component(x+k*6,y+29.5*s,faceZ+10.1,9,8,3.5,"silver");
+    }
+    for(y=[22,146]){
+        for(s=[-1,1])component(11,y+s*7.62,faceZ,17.78,2.54,8.5,"#131c1d");
+        component(11,y,faceZ+8.5,21,17.8,1.6,"#2483a9");
+        component(11,y,faceZ+10.1,20,17,8,"#313337");
+        component(11,y,faceZ+18.1,21,17.8,1.6,"#254d81");
+        component(3,y,faceZ+19.7,8,9,3.6,"silver");
+    }
+    for(y=[52,103,122]) component(6,y,faceZ,15.26,14.4,7.1,"silver");
+    component(3.2,85,faceZ,7.3,8.94,3.6,"silver");
+    component(w-3.2,84,faceZ,7.3,8.94,3.6,"silver");
+    for(x=[60,118]) component(x,84,faceZ,9,9,1,"#192328");
+    for(p=[[188,61],[188,107],[165,84]]) component(p[0],p[1],faceZ,6,5,4.1,"#536065");
+}
+if(mode=="tray") tray();
+else if(mode=="cover") cover();
+else {
+    color("#233846")tray();
+    board();
+    color([.27,.53,.64,.30])translate([0,0,roofZ+roof])mirror([0,0,1])cover();
+}

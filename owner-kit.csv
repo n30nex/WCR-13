@@ -1,0 +1,8 @@
+"Qty","Part","Check"
+"10","Espressif ESP32-C5-DevKitC-1 v1.2","Two fitted 16-pin male rows at 22.86 mm centres. Test native USB."
+"2","Seeed XIAO nRF52840 plus Wio-SX1262 kit","Verify Wio bottom pin engagement or select stackable replacement headers. Include matched antennas."
+"2","USB-A to USB-C short data cable","X1 to J4 and X2 to J5. Check bending radius."
+"1","RTL-SDR with ADS-B antenna","Use a shielded USB extension for J3."
+"1","USB-C PD source and cable","Fixed 15 V at 3 A required. Program U3 before connecting."
+"1","Android phone and data cable","USB host mode. Confirm native serial and app support."
+"4","M3 insulating through-bolt with nut and washers","Choose grip for 43.6 mm stack plus nut and washers if using both prints."

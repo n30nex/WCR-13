@@ -1,0 +1,5 @@
+(footprint "NPTH_3.2" (version 20221018)(generator wcr13)(layer "F.Cu")
+(fp_text reference "REF**" (at 0 0)(layer "F.Fab") (effects (font (size 0.85 0.85)(thickness 0.1))))
+(fp_text value "NPTH_3.2" (at 0 1.15)(layer "F.Fab") hide (effects (font (size 0.7 0.7)(thickness 0.12))))
+(pad "" np_thru_hole circle (at 0 0)(size 3.2 3.2)(drill 3.2)(layers "*.Cu" "*.Mask"))
+)
