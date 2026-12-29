@@ -32,9 +32,14 @@ def verify():
     assert all(full[r]==item for r,item in pd.items()) and all(pd[r]==item for r,item in bare.items())
     assert not set(pd) & {'U1','J1','J3','U6','U10','U11','U16','U24','U25','J121','J124'}
     assert {'U3','U4','U5','J2','SW1','F9','D6','R85','Q1','Q2'} <= keep
-    for n,refs in read("pin-net.csv"):
-        if n.startswith('SW_M'):
-            assert all(r.split('.')[0] in keep or r.startswith('M') for r in refs.split())
+    nets = dict(read("pin-net.csv"))
+    for slot in range(1,11):
+        name = f"M{slot:02d}"
+        pads = nets["SW_"+name].split()
+        assert name+'.14' in pads and len(pads)==4
+        assert all(pad.split('.')[0] in keep|{name} for pad in pads)
+    for name in ('SW_MC','SW_MT','SW_SDR'):
+        assert all(pad.split('.')[0] not in keep for pad in nets[name].split())
     for index,group in [(3,full),(4,pd)]:
         assert Counter(c for c,_ in group.values())=={r[0]:int(r[index]) for r in read('quote/planning.csv') if int(r[index])}
     print("PD-only subset verified, 105 / 125 placements")
