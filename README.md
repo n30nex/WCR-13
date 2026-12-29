@@ -1,5 +1,3 @@
-# WCR-13 · A3 four-layer prototype
+# WCR-13 A3 · engineering review
 
-**Engineering checks in progress. Hold fabrication and power-up.** The six-layer assembly and cost notes apply to A2 until replaced. All 13 downstream connections and socket positions are preserved.
-
-![A3 placement](placement.svg)
+Direct UART sockets X1 and X2, an upright SDR at J3 and a four-layer stack. Documentation and fit drawings pending. Keep all USB sockets on the plug-in modules disconnected. Hold fabrication and power-up.

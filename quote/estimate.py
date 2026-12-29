@@ -1,4 +1,4 @@
-"""WCR-13 A2. Run python3 quote/estimate.py from the repo. Five boards only."""
+"""WCR-13 A3. Run python3 quote/estimate.py from the repo. Five boards only."""
 import csv
 from pathlib import Path
 from math import isclose
@@ -40,9 +40,9 @@ def verify():
             checked.add((ref, pin))
     assert checked == set(holes)
     items = read("parts.csv")
-    assert sum(int(row[0]) for row in items) == 246 and len(items) == 46
+    assert sum(int(row[0]) for row in items) == 262 and len(items) == 48
     assert len(read("usb-lengths.csv")) == 15
-    print("Verified 24 physical socket strips, 348 contacts and 246 parts per full carrier")
+    print("Verified 24 physical socket strips, 348 contacts and 262 parts per full carrier")
 
 
 # Editable assumptions for a five-board batch. Prices in USD. No network requests.
@@ -50,11 +50,15 @@ cad_per_usd = 1.4339
 tax_factor = 1.13
 shipping = 55.00
 boards = 5
-pcb = 35.10 * 202 * 160 / 10000
+pcb = 25.00 + 6.50 * 202 * 160 / (140 * 75)
 a1_modules = 15 * 13.1544
 a2_regulators = 15 * 2.1368 + 15 * .1695
 # Retain A1's non-module allowance including sockets and passives.
-full_parts = 380.00 - a1_modules + a2_regulators
+switch_delta = 70 * (.2008 - .3812)
+usb_delta = 10 * .0505 - 15 * .6907 - 10 * .1678 + 10 * .5041
+passive_reserve = 1.00
+full_parts = (380.00 - a1_modules + a2_regulators
+              + switch_delta + usb_delta + passive_reserve)
 socket_parts = 100 * .18 + 20 * .12
 
 
@@ -70,6 +74,6 @@ def estimate(label, parts, feeders, smt, manual, xray):
 
 if __name__ == "__main__":
     verify()
-    estimate("Socket strips only", socket_parts, 2, 0, 348, 0)
-    estimate("Populated carrier", full_parts, 20, 728, 374, 30 * .82)
+    estimate("Socket strips only", socket_parts, 0, 0, 348, 0)
+    estimate("Populated carrier", full_parts, 20, 768, 362, 30 * .82)
     print(f"Regulator and coil change alone saves USD {a1_modules-a2_regulators:.2f} per batch")

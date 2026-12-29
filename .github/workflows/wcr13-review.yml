@@ -29,7 +29,7 @@ jobs:
           python3 - <<'PY'
           import pcbnew as k
           b = k.LoadBoard('WCR13.kicad_pcb')
-          assert b.GetCopperLayerCount() == 4 and len(b.Zones()) == 7
+          assert b.GetCopperLayerCount() == 4 and len(b.Zones()) == 9
           refs = {p.GetReference():p for p in b.GetFootprints()}
           for idx in range(1, 11):
               ref = f'M{idx:02d}'
@@ -37,10 +37,18 @@ jobs:
               expected = {14:'/SW_'+ref, 15:'/GND', 17:'/GND', 28:'/GND', 29:'/'+ref+'_DP0', 30:'/'+ref+'_DM0', 31:'/GND'}
               assert len(pins) == 32 and all(pins[i]==net for i,net in expected.items())
               assert all(n.startswith('unconnected-') for i,n in pins.items() if i not in expected)
-          for ref in ['X1','X2']:
-              pins = list(refs[ref].Pads())
-              assert len(pins)==14 and all(p.GetNetname().startswith('unconnected-') for p in pins)
-          print('Verified 10 two-row C5 sockets and 2 isolated mesh sockets')
+          for ref,bridge,port in [('X1','U24','MC'),('X2','U25','MT')]:
+              bus = '/'+port+'_'
+              xp = {int(p.GetNumber()):p.GetNetname() for p in refs[ref].Pads()}
+              bp = {int(p.GetNumber()):p.GetNetname() for p in refs[bridge].Pads()}
+              want = {7:bus+'TX',8:bus+'RX',12:bus+'3V3',13:'/GND',14:'/SW_'+port}
+              assert len(xp)==14 and all(xp[i]==n for i,n in want.items())
+              assert all(n.startswith('unconnected-') for i,n in xp.items() if i not in want)
+              assert [bp[i] for i in (1,2,3,5,6,7,8)] == [bus+'DP',bus+'DM','/GND',xp[12],xp[8],xp[7],xp[12]]
+              assert bp[4].startswith('unconnected-')
+          assert not {'J4','J5','D3','D4'} & set(refs)
+          assert refs['J3'].GetValue()=='AF 180 ZJB13.7'
+          print('Verified ten C5 sockets, two switched XIAO UART links and vertical USB-A')
           k.ZONE_FILLER(b).Fill(b.Zones())
           k.SaveBoard("WCR13.kicad_pcb", b)
           PY
@@ -60,7 +68,7 @@ jobs:
           ends = [(k.ToMM(p.x),k.ToMM(p.y)) for p in [edge.GetStart(),edge.GetEnd()]]
           print("Outline corners (mm)",ends)
           assert ends == [(52.0,23.0),(254.0,183.0)],ends
-          assert len(refs) == len(table('placement')) == 252
+          assert len(refs) == len(table('placement')) == 268
           for ref,_,x,y,*rest in table('placement'):
               at = refs[ref].GetPosition()
               assert abs(k.ToMM(at.x)-52-float(x)) < .001 and abs(k.ToMM(at.y)-23-float(y)) < .001,ref
@@ -89,7 +97,7 @@ jobs:
               assert nets(f'L{i+1}')=={'1':prefix+'SW','2':rail}
               assert nets(f'C{65+7*i}')=={'1':prefix+'BOOT','2':prefix+'SW'}
               assert nets(f'R{87+5*i}')=={'1':prefix+'FB','2':rail}
-          print("A3 outline, 252 footprints, 348 socket pads, net map and three power stages verified")
+          print("A3 outline, 268 footprints, 348 socket pads, net map and three power stages verified")
           PY
           cp -r WCR13.pretty fp-lib-table sym-lib-table WCR13.kicad_* /tmp/wcr13/
           cp *.csv *.md *.svg /tmp/wcr13/
@@ -136,7 +144,7 @@ jobs:
               assert (Path('/tmp/wcr13') / name).stat().st_size > 0
           PY
           (cd /tmp/fab && zip -q /tmp/wcr13/WCR13-A3-prototype-review.zip *)
-          (cd /tmp/wcr13 && zip -T WCR13-A3-prototype-review.zip && sha256sum WCR13-A3-prototype-review.zip tray.stl cover.stl WCR13.kicad_pcb WCR13.kicad_sch > SHA356SUMS && cat SHA356SUMS)
+          (cd /tmp/wcr13 && zip -T WCR13-A3-prototype-review.zip && sha256sum WCR13-A3-prototype-review.zip tray.stl cover.stl WCR13.kicad_pcb WCR13.kicad_sch > SHA256SUMS && cat SHA256SUMS)
       - uses: actions/upload-artifact@v5
         if: always()
         with:
