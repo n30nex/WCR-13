@@ -257,7 +257,7 @@
 "C109","switch output bypass","176.25","119.15","M10","C_0603","100nF 50V X7R"
 "C104","switch output bypass","76","101.58","Reset","C_0603","100nF 50V X7R"
 "C100","switch output bypass","23.06","88.88","Port A1","C_0603","100nF 50V X7R"
-"C106","switch output bypass","23.06","41.88","Port A7","C_0603","100nF 50V X7R"
+"C106","switch output bypass","21.45","41.34","Port A7","C_0603","100nF 50V X7R"
 "C101","switch output bypass","23.06","107.88","Port A2","C_0603","100nF 50V X7R"
 "U24","MC USB to UART","8.15","50.73","MC","CH340N_SO8","CH340N"
 "C120","UART bypass","4.59","47.21","MC","C_0603","100nF 50V X7R"

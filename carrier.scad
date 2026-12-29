@@ -17,6 +17,11 @@ roofZ=faceZ+free;
 edgeX=3.5;
 edgeY=11;
 mount=3.5;
+// Change only after measuring the seated SDR and its plug centre.
+sdrX=81.65;
+sdrY=81.5;
+opening=[24,38];
+body=[18,30,80];
 module corners() {
     for (x=[5,w-5]) for(y=[5,h-5]) translate([x,y,0]) children();
 }
@@ -50,7 +55,12 @@ module cover(){
                 translate([x,y,roof-.1]) cube([2,6,free-1]);
         }
         corners() translate([0,0,-1]) cylinder(d=mount,h=free+roof+2);
-        for(y=[8,49,91,132]) vents(y,20,24,7);
+        translate([sdrX-opening[0]/2,sdrY-opening[1]/2,-1]) cube([opening[0],opening[1],roof+2]);
+        for(y=[8,49,91,132]) for(i=[0:23]){
+            x=21+i*7;
+            if(y+20<sdrY-opening[1]/2-5 || y>sdrY+opening[1]/2+5 || abs(x-sdrX)>opening[0]/2+5)
+                hull() for(yy=[y,y+20]) translate([x,yy,-1]) cylinder(d=4.5,h=6);
+        }
     }
 }
 module component(x,y,z,dx,dy,dz,tint){
@@ -78,7 +88,14 @@ module board(){
         component(11,y,faceZ+18.1,21,17.8,1.6,"#254d81");
         component(3,y,faceZ+19.7,8,9,3.6,"silver");
     }
-    for(y=[52,99,118]) component(6,y,faceZ,15.26,14.4,7.1,"silver");
+    for(y=[50.73,116.73]) component(8.15,y,faceZ,3.9,4.9,1.75,"#192328");
+    component(sdrX,sdrY,faceZ,7,14.65,13.7,"silver");
+    // Illustrative receiver and antenna, excluded from both print exports.
+    component(sdrX,sdrY,faceZ+13.7,body[0],body[1],body[2],"#384348");
+    translate([sdrX,sdrY,faceZ+13.7+body[2]]){
+        color("#c19847") cylinder(d=7,h=8);
+        color("#181f27") translate([0,0,8]) cylinder(d=3.5,h=68);
+    }
     component(3.2,81,faceZ,7.3,8.94,3.6,"silver");
     component(w-3.2,80,faceZ,7.3,8.94,3.6,"silver");
     for(x=[50,108]) component(x,80,faceZ,9,9,1,"#192328");

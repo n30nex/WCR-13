@@ -1198,8 +1198,8 @@
 <path d="M170.62 32.9 L171.57 32.9"/>
 <path d="M22.25 90.25 L22.25 88.88"/>
 <path d="M23.87 88.88 L23.87 87.94"/>
-<path d="M22.25 43.25 L22.25 41.88"/>
-<path d="M23.87 41.88 L24.82 41.88"/>
+<path d="M22.25 43.25 L20.64 41.34"/>
+<path d="M22.26 41.34 L22.26 40.35"/>
 <path d="M22.25 109.25 L22.25 107.88"/>
 <path d="M23.87 107.88 L24.82 107.88"/>
 <path d="M58.43 86.95 L58.43 84.98"/>
@@ -1551,7 +1551,7 @@
 <rect x="175.005" y="118.675" width="2.49" height="0.95" rx="0.12" fill="#9f926a" stroke="#629384" stroke-width="0.09"/>
 <rect x="74.755" y="101.105" width="2.49" height="0.95" rx="0.12" fill="#9f926a" stroke="#629384" stroke-width="0.09"/>
 <rect x="21.815" y="88.405" width="2.49" height="0.95" rx="0.12" fill="#9f926a" stroke="#629384" stroke-width="0.09"/>
-<rect x="21.815" y="41.405" width="2.49" height="0.95" rx="0.12" fill="#9f926a" stroke="#629384" stroke-width="0.09"/>
+<rect x="20.205" y="40.865" width="2.49" height="0.95" rx="0.12" fill="#9f926a" stroke="#629384" stroke-width="0.09"/>
 <rect x="21.815" y="107.405" width="2.49" height="0.95" rx="0.12" fill="#9f926a" stroke="#629384" stroke-width="0.09"/>
 <rect x="6.2" y="48.28" width="3.9" height="4.9" rx="0.12" fill="#0b1d26" stroke="#629384" stroke-width="0.09"/>
 <rect x="3.345" y="46.735" width="2.49" height="0.95" rx="0.12" fill="#9f926a" stroke="#629384" stroke-width="0.09"/>
@@ -1956,15 +1956,16 @@
 <text x="3.2" y="81.8" font-size="2.3" fill="#0a242e" font-weight="600" text-anchor="middle">J1</text>
 <text x="-6" y="80.62" font-size="3" fill="#fff" font-weight="600" text-anchor="end">PHONE</text>
 <text x="-6" y="84.27" font-size="2.02" fill="#8fc7ff" font-weight="600" text-anchor="end">USB HOST</text>
-<rect x="74.02" y="74.3" width="15.26" height="14.4" rx="0.6" fill="#b1c8c8" stroke="#e3efee" stroke-width="0.19"/>
-<rect x="73.52" y="74.9" width="1" height="13.2" rx="0.1" fill="#74929a" stroke="none" stroke-width="0.18"/>
-<text x="81.65" y="82.3" font-size="2.3" fill="#0a242e" font-weight="600" text-anchor="middle">J3</text>
-<text x="-6" y="81.12" font-size="3" fill="#fff" font-weight="600" text-anchor="end">RTL-SDR</text>
-<text x="-6" y="84.77" font-size="2.02" fill="#8fc7ff" font-weight="600" text-anchor="end">ADS-B</text>
+<rect x="78.15" y="74.175" width="7" height="14.65" rx="0.4" fill="#b1c8c8" stroke="none" stroke-width="0.18"/>
+<rect x="78.95" y="75" width="5.4" height="13" rx="0.35" fill="#0a242e" stroke="none" stroke-width="0.18"/>
+<rect x="79.35" y="75.7" width="1.28" height="11.6" rx="0.2" fill="#ffd288" stroke="none" stroke-width="0.18"/>
+<rect x="69.65" y="62.5" width="24" height="38" rx="1" fill="none" stroke="#ffd288" stroke-dasharray="1 .9" stroke-width=".21"/>
+<text x="81.65" y="71.2" font-size="2.4" fill="#ffd288" font-weight="600" text-anchor="middle">J3  /  SDR ↑</text>
+<text x="81.65" y="93.25" font-size="2" fill="#ffd288" font-weight="600" text-anchor="middle">LID 24 × 38</text>
 <rect x="2.11" y="13.11" width="17.78" height="2.54" rx="0.2" fill="#09151c" stroke="#8fc7ff" stroke-width="0.17"/>
 <rect x="2.11" y="28.35" width="17.78" height="2.54" rx="0.2" fill="#09151c" stroke="#8fc7ff" stroke-width="0.17"/>
 <text x="11" y="21.4" font-size="3.34" fill="#fff" font-weight="600" text-anchor="middle">X1</text>
-<text x="11" y="25.2" font-size="1.9" fill="#8fc7ff" font-weight="600" text-anchor="middle">MC / J4</text>
+<text x="11" y="25.2" font-size="1.9" fill="#8fc7ff" font-weight="600" text-anchor="middle">MC UART</text>
 <rect x="2.54" y="28.78" width="1.68" height="1.68" rx="0.1" fill="#e8f7f6" stroke="none" stroke-width="0.18"/>
 <circle cx="3.38" cy="29.62" r="0.52" fill="#07131b" stroke="#e3be7d" stroke-width="0.21"/>
 <circle cx="5.92" cy="29.62" r="0.52" fill="#07131b" stroke="#e3be7d" stroke-width="0.21"/>
@@ -1983,7 +1984,7 @@
 <rect x="2.11" y="129.11" width="17.78" height="2.54" rx="0.2" fill="#09151c" stroke="#8fc7ff" stroke-width="0.17"/>
 <rect x="2.11" y="144.35" width="17.78" height="2.54" rx="0.2" fill="#09151c" stroke="#8fc7ff" stroke-width="0.17"/>
 <text x="11" y="137.4" font-size="3.34" fill="#fff" font-weight="600" text-anchor="middle">X2</text>
-<text x="11" y="141.2" font-size="1.9" fill="#8fc7ff" font-weight="600" text-anchor="middle">MT / J5</text>
+<text x="11" y="141.2" font-size="1.9" fill="#8fc7ff" font-weight="600" text-anchor="middle">MT UART</text>
 <rect x="2.54" y="144.78" width="1.68" height="1.68" rx="0.1" fill="#e8f7f6" stroke="none" stroke-width="0.18"/>
 <circle cx="3.38" cy="145.62" r="0.52" fill="#07131b" stroke="#e3be7d" stroke-width="0.21"/>
 <circle cx="5.92" cy="145.62" r="0.52" fill="#07131b" stroke="#e3be7d" stroke-width="0.21"/>
@@ -2010,11 +2011,10 @@
 <text x="178" y="48.7" font-size="2.1" fill="#ffd288" font-weight="600" text-anchor="middle">5 V   TOP</text>
 <text x="178" y="92.7" font-size="2.1" fill="#ffd288" font-weight="600" text-anchor="middle">5 V   BOTTOM</text>
 <text x="156" y="70.6" font-size="2.04" fill="#ffd288" font-weight="600" text-anchor="middle">3.3 V   HUBS</text>
-<rect x="62" y="73.7" width="32" height="12.6" rx="0.8" fill="#103d3c" stroke="none" stroke-width="0.18"/>
-<text x="78" y="79.8" font-size="4.6" fill="#fff" font-weight="600" text-anchor="middle">WCR–13</text>
-<text x="78" y="84.1" font-size="2.2" fill="#73e6ca" font-weight="600" text-anchor="middle">A3    /    USB 2.0</text>
+<text x="8.15" y="46.3" font-size="1.96" fill="#8fc7ff" font-weight="600" text-anchor="middle">MC  /  USB–UART</text>
+<text x="8.15" y="112.1" font-size="1.96" fill="#8fc7ff" font-weight="600" text-anchor="middle">MT  /  USB–UART</text>
 <text x="-24" y="173" font-size="3.22" fill="#fff" font-weight="600" text-anchor="start">M01–M10    /    ESP32-C5-DevKitC-1 v1.2</text>
 <text x="-24" y="179" font-size="2.53" fill="#acc8ce" font-weight="400" text-anchor="start">Point antennas outward. Leave the DevKit USB ports empty.</text>
 <text x="109" y="173" font-size="3.1" fill="#fff" font-weight="600" text-anchor="start">X1 + X2    /    XIAO nRF52840 + Wio-SX1262</text>
-<text x="109" y="179" font-size="2.53" fill="#acc8ce" font-weight="400" text-anchor="start">Isolated sockets. Use USB data leads to J4 and J5.</text>
+<text x="109" y="179" font-size="2.53" fill="#acc8ce" font-weight="400" text-anchor="start">Switched 5 V + UART through headers. Leave USB empty.</text>
 </g></svg>

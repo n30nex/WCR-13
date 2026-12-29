@@ -464,36 +464,18 @@
 <circle cx="5.8" cy="83.89" r="0.325" stroke="#171f23" stroke-width=".13" fill="white"/>
 <rect x="1.55" y="85.02" width="1.2000000000000002" height="0.6" fill="none" stroke="#344753" stroke-width="0.16" />
 <rect x="5.48" y="85.02" width="1.7000000000000002" height="0.6" fill="none" stroke="#344753" stroke-width="0.16" />
-<rect x="-1.63" y="91.8" width="15.26" height="14.4" fill="none" stroke="#344753" stroke-width="0.16" stroke-dasharray="1 0.5"/>
-<text x="6" y="99.7" font-size="2.6" text-anchor="middle">J3</text>
-<circle cx="10.9" cy="95.5" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<rect x="10.15" y="94.7" width="1.5" height="1.6" fill="none" stroke="#344753" stroke-width="0.16" />
-<circle cx="10.9" cy="98" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="10.9" cy="100" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="10.9" cy="102.5" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="8.19" cy="92.43" r="1.15" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="8.19" cy="105.57" r="1.15" stroke="#171f23" stroke-width=".13" fill="white"/>
-<rect x="-1.63" y="44.8" width="15.26" height="14.4" fill="none" stroke="#344753" stroke-width="0.16" stroke-dasharray="1 0.5"/>
-<text x="6" y="52.7" font-size="2.6" text-anchor="middle">J4</text>
-<circle cx="10.9" cy="48.5" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<rect x="10.15" y="47.7" width="1.5" height="1.6" fill="none" stroke="#344753" stroke-width="0.16" />
-<circle cx="10.9" cy="51" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="10.9" cy="53" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="10.9" cy="55.5" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="8.19" cy="45.43" r="1.15" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="8.19" cy="58.57" r="1.15" stroke="#171f23" stroke-width=".13" fill="white"/>
-<rect x="-1.63" y="110.8" width="15.26" height="14.4" fill="none" stroke="#344753" stroke-width="0.16" stroke-dasharray="1 0.5"/>
-<text x="6" y="118.7" font-size="2.6" text-anchor="middle">J5</text>
-<circle cx="10.9" cy="114.5" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<rect x="10.15" y="113.7" width="1.5" height="1.6" fill="none" stroke="#344753" stroke-width="0.16" />
-<circle cx="10.9" cy="117" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="10.9" cy="119" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="10.9" cy="121.5" r="0.475" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="8.19" cy="111.43" r="1.15" stroke="#171f23" stroke-width=".13" fill="white"/>
-<circle cx="8.19" cy="124.57" r="1.15" stroke="#171f23" stroke-width=".13" fill="white"/>
+<rect x="69.65" y="62.5" width="24" height="38" fill="none" stroke="#344753" stroke-width=".16" stroke-dasharray="1 .5"/>
+<rect x="78.15" y="74.175" width="7" height="14.65" fill="none" stroke="#344753" stroke-width=".16"/>
+<text x="81.65" y="70" font-size="2.7" text-anchor="middle">J3</text>
+<circle cx="79.35" cy="85" r=".475" stroke="#171f23" stroke-width=".13" fill="white"/><text x="82" y="85.55" font-size="1.6">1</text>
+<circle cx="79.35" cy="82.5" r=".475" stroke="#171f23" stroke-width=".13" fill="white"/><text x="82" y="83.05" font-size="1.6">2</text>
+<circle cx="79.35" cy="80.5" r=".475" stroke="#171f23" stroke-width=".13" fill="white"/><text x="82" y="81.05" font-size="1.6">3</text>
+<circle cx="79.35" cy="78" r=".475" stroke="#171f23" stroke-width=".13" fill="white"/><text x="82" y="78.55" font-size="1.6">4</text>
+<rect x="80.5" y="74.65" width="2.3" height=".8" rx=".4" fill="none" stroke="#344753" stroke-width=".13"/>
+<rect x="80.5" y="87.55" width="2.3" height=".8" rx=".4" fill="none" stroke="#344753" stroke-width=".13"/>
 <rect x="0.5225" y="13.11" width="20.955" height="17.78" fill="none" stroke="#344753" stroke-width="0.16" stroke-dasharray="1 0.5"/>
 <text x="11" y="22" font-size="3" text-anchor="middle">X1</text>
-<text x="11" y="25.5" font-size="1.65" text-anchor="middle">USB LEFT</text>
+<text x="11" y="25.5" font-size="1.65" text-anchor="middle">USB LEFT / EMPTY</text>
 <circle cx="3.38" cy="29.62" r="0.51" stroke="#171f23" stroke-width=".13" fill="white"/>
 <rect x="2.505" y="28.745" width="1.75" height="1.75" fill="none" stroke="#344753" stroke-width="0.16" />
 <circle cx="5.92" cy="29.62" r="0.51" stroke="#171f23" stroke-width=".13" fill="white"/>
@@ -511,7 +493,7 @@
 <circle cx="3.38" cy="14.38" r="0.51" stroke="#171f23" stroke-width=".13" fill="white"/>
 <rect x="0.5225" y="129.11" width="20.955" height="17.78" fill="none" stroke="#344753" stroke-width="0.16" stroke-dasharray="1 0.5"/>
 <text x="11" y="138" font-size="3" text-anchor="middle">X2</text>
-<text x="11" y="141.5" font-size="1.65" text-anchor="middle">USB LEFT</text>
+<text x="11" y="141.5" font-size="1.65" text-anchor="middle">USB LEFT / EMPTY</text>
 <circle cx="3.38" cy="145.62" r="0.51" stroke="#171f23" stroke-width=".13" fill="white"/>
 <rect x="2.505" y="144.745" width="1.75" height="1.75" fill="none" stroke="#344753" stroke-width="0.16" />
 <circle cx="5.92" cy="145.62" r="0.51" stroke="#171f23" stroke-width=".13" fill="white"/>
@@ -548,11 +530,11 @@
 <rect x="199.25" y="84.02" width="1.2000000000000002" height="0.6" fill="none" stroke="#344753" stroke-width="0.16" />
 <rect x="194.82" y="84.02" width="1.7000000000000002" height="0.6" fill="none" stroke="#344753" stroke-width="0.16" />
 <text x="101" y="-11" font-size="3.7" text-anchor="middle">WCR-13  /  A3     •     Socket fit check     •     202 × 160 mm</text>
-<text x="101" y="65" font-size="3.3" text-anchor="middle">Print A4 landscape at 100% scale. Disable Fit to page.</text>
-<text x="101" y="71" font-size="2.6" text-anchor="middle">Check both 100 mm bars with a ruler before placing parts on this sheet.</text>
-<text x="101" y="77" font-size="2.5" text-anchor="middle">Dashed outlines indicate the approximate board or connector body.</text>
-<text x="101" y="82" font-size="2.5" text-anchor="middle">Check both header rows, plug clearance and module height on a physical mock-up.</text>
-<text x="101" y="91" font-size="2.9" text-anchor="middle">Top view     /     Do not use as fabrication artwork</text>
+<text x="143" y="66" font-size="3" text-anchor="middle">A4 landscape  /  100% scale</text>
+<text x="143" y="72" font-size="2.45" text-anchor="middle">Turn off Fit to page. Check both 100 mm bars.</text>
+<text x="143" y="78" font-size="2.45" text-anchor="middle">J3  /  receiver mounts upright</text>
+<text x="143" y="84" font-size="2.45" text-anchor="middle">Dashed box at J3 = cover aperture.</text>
+<text x="143" y="90" font-size="2.45" text-anchor="middle">Top view  /  mechanical check only</text>
 <rect x="51" y="98" width="100" height="1.25" fill="none" stroke="#344753" stroke-width="0.16" />
 <text x="101" y="104" font-size="2.5" text-anchor="middle">100 mm</text>
 <rect x="220" y="30" width="1.25" height="100" fill="none" stroke="#344753" stroke-width="0.16" />
