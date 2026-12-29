@@ -1,7 +1,8 @@
 """WCR-13 A3. Run python3 quote/estimate.py from the repo. Five boards only."""
+import argparse
 import csv
 from pathlib import Path
-from math import isclose
+from math import isclose, isfinite
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,9 +63,7 @@ full_parts = (380.00 - a1_modules + a2_regulators
 socket_parts = 100 * .18 + 20 * .12
 
 
-def estimate(label, parts, feeders, smt, manual, xray):
-    service = (8.18 + 1.53 + 3.58 + 3.07 * feeders
-               + boards * (smt * .0016 + manual * .0164) + xray)
+def report(label, parts, service):
     factory = pcb + parts + service
     delivered = (factory + shipping) * cad_per_usd * tax_factor
     print(f"{label}: USD {factory:.2f} before freight and tax, "
@@ -72,8 +71,28 @@ def estimate(label, parts, feeders, smt, manual, xray):
     return delivered
 
 
+def estimate(label, parts, feeders, smt, manual, xray):
+    service = (8.18 + 1.53 + 3.58 + 3.07 * feeders
+               + boards * (smt * .0016 + manual * .0164) + xray)
+    return report(label, parts, service)
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Estimate five A3 carriers. All input costs are USD per batch.")
+    parser.add_argument("--pcb", type=float, default=pcb, help="Bare PCB total including stack, finish and tooling")
+    parser.add_argument("--parts", type=float, default=full_parts, help="All components including the socket rows")
+    parser.add_argument("--feeders", type=int, default=20, help="Charged extended SMD types")
+    parser.add_argument("--shipping", type=float, default=shipping)
+    parser.add_argument("--fx", type=float, default=cad_per_usd, help="CAD per USD")
+    parser.add_argument("--tax", type=float, default=13, help="Tax in percent")
+    args = parser.parse_args()
+    if any(not isfinite(v) or v < 0 for v in vars(args).values()) or args.fx == 0:
+        parser.error("Costs and rates must be finite and nonnegative. FX must be positive.")
+    pcb, shipping, cad_per_usd, tax_factor = args.pcb, args.shipping, args.fx, 1 + args.tax / 100
     verify()
+    print("Budget only. DIY assumes the same parts prices, free labour and one shipment.")
+    report("Bare PCBs plus loose sockets", socket_parts, 0)
     estimate("Socket strips only", socket_parts, 0, 0, 348, 0)
-    estimate("Populated carrier", full_parts, 20, 768, 362, 30 * .82)
-    print(f"Regulator and coil change alone saves USD {a1_modules-a2_regulators:.2f} per batch")
+    diy = estimate("Carrier with loose sockets", args.parts, args.feeders, 768, 14, 30 * .82)
+    full = estimate("Populated carrier", args.parts, args.feeders, 768, 362, 30 * .82)
+    print(f"Soldering the strips yourself saves CAD {full-diy:.2f} across 1,740 joints.")

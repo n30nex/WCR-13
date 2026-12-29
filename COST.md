@@ -1,34 +1,46 @@
-# WCR-13 A2 · Five-board budget
+# WCR-13 A3 · Five-board budget
 
-**Engineering estimate, 28 December 2026.** JLCPCB has not quoted or reviewed these files. Use USD for all factory costs and CAD for the landed budget. No order has been placed.
+**Planning estimate in Canadian dollars, 28 December 2026.** No JLCPCB quote, DFM acceptance or order. All four rows exclude plug-in radios, SDR, antennas, supply, case, firmware, testing and rework. Only the last two include the carrier electronics.
 
-| Five-board batch | PCB with sockets only | Populated socket carrier |
+| Five boards | Batch before shipping and tax, USD | Batch with modelled freight and tax, CAD | Each, CAD |
+| --- | ---: | ---: | ---: |
+| Bare boards and loose strips | $65.41 | $195.10 | $39.02 |
+| Only socket strips installed by JLCPCB | $107.23 | $262.87 | $52.57 |
+| Assembled electronics with loose strips | $350.75 | $657.44 | $131.49 |
+| Assembled electronics and fitted strips | $379.28 | $703.67 | $140.73 |
+
+Hand fitting 120 strips means **1,740 joints** for five boards. It saves about CA$46 on the populated batch if you already have tools, source the same sockets at the same price and pay no extra postage. The remaining connectors still need manual assembly. The electronics-free options require a separate build of the active circuit before use.
+
+### What drives the estimate
+
+The old [A2 budget](https://github.com/n30nex/WCR-13/blob/0e4cb4e489b699597c53e4d691ab5480ed342c42/COST.md) was about CA$845 for five populated carriers. The A3 model saves about CA$141. **US$68.43 of the US$87.22 factory difference depends on the bare-board assumption.** If the four-layer boards cost as much as the A2 allowance, the populated total rises to CA$815 for five. A US$70 bare-board quote would give about CA$744 for five.
+
+| Five-board factory allowance, USD | Socket assembly only | All electronics and strips |
 | --- | ---: | ---: |
-| Six-layer PCB allowance | $113.44 | $113.44 |
-| Components including sockets | $20.40 | $217.28 |
-| Assembly allowance | $47.97 | $135.78 |
-| Factory subtotal, USD | **$181.81** | **$466.50** |
-| Assumed shipping, USD | $55 | $55 |
-| Landed budget for five, CAD | **$384** | **$845** |
-| Per carrier, CAD | **$77** | **$169** |
+| Bare boards | $45.01 | $45.01 |
+| Components | $20.40 | $199.16 |
+| Assembly | $41.83 | $135.12 |
 
-**Only the second column of prices includes the hubs, switches, USB connectors, protection and power conversion.** The first build needs all those parts installed before it can do anything. Neither includes the removable radios, receiver, power supply, cables, enclosure, programming, rework or testing. See the [owner kit](owner-kit.csv).
+Figures are rounded independently. The board proxy holds the $25 engineering line from a [JLCPCB example](https://rs.jlcpcb.com/static/image/blog/pcb-assembly/test-board-on-the-pcb-quote-page.png) fixed and scales the $6.50 board line by 202 × 160 / (140 × 75). Different panel utilization, finish, test, impedance and minimums could invalidate this extrapolation. Get an actual five-piece price before relying on the savings. Request four layers, 1.6 mm FR-4, green, single-sided Economic assembly and a stack approved for the USB pairs. Confirm copper weight, finish, mask webs, drill registration and impedance. The reroute avoids intentional via-in-pad. Check the mask and paste in CAM before committing to standard tented vias.
 
-Use `python3 quote/estimate.py` to reproduce the calculation and check the socket files. Edit the assumptions in [estimate.py](quote/estimate.py) to substitute vendor prices. The model keeps A1's planning exchange rate of 1.4339 CAD/USD and assumes 13% tax on parts, assembly and shipping. Brokerage, duty, payment fees, minimum buys, attrition and second shipments are outside the estimate. A US$50 change in the batch price moves the per-board budget by about CA$16.20.
+The [assembly model](https://jlcpcb.com/help/article/pcb-assembly-price) includes $8.18 setup, $1.53 stencil, $3.58 hand-soldering labour and $0.0164 per manual joint. The socket-only case conservatively keeps setup and stencil, subject to service eligibility. [Through-hole parts carry no feeder charge](https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype). The A2 socket-only model overcounted this by $6.14. A populated board has 348 socket joints, six J3 joints and eight USB-C shield stakes. Allow 768 SMD pad shapes at $0.0016 each, 20 charged extended feeders per batch at $3.07, and 30 possible X-rays at $0.82. JLCPCB may count compound pads differently. Confirm component availability, hand-assembly eligibility and the need for tooling rails.
 
-### What A2 saves
+### Component changes for five boards
 
-- A1's 15 [TPSM63606RDLR](https://www.lcsc.com/product-image/C5219325.html) modules at $13.1544 came to $197.32. A2's 15 [TPS56637RPAR](https://www.lcsc.com/product-image/C841386.html) at $2.1368 and 15 [3.3 µH](https://www.lcsc.com/product-image/C167219.html) or [2.2 µH](https://www.lcsc.com/product-image/C167218.html) coils at $0.1695 total $34.59. The difference at unrounded LCSC prices is **US$162.72**. These are catalogue prices, subject to JLCPCB inventory and substitution review.
-- The two 5 V stages use the same parts. All 21 of the 100 nF 0603 capacitors use a common 50 V X7R specification. The three lower EN resistors share the 10 kΩ 1% row with 21 other resistors. A2 uses 46 BOM groups and 246 physical components per carrier, compared with 49 groups and 249 components on A1. We still budget 20 extended feeders until JLCPCB matches each row. The calculation carries the rest of the old US$380 components estimate forward at $182.684 including the socket strips and passives. A changed capacitor price or a new minimum purchase changes that allowance.
-- Area fell from 35,616 to 32,320 mm², saving about $11.57 per batch if bare PCB price scales with area. The estimate scales JLCPCB's [100 × 100 mm six-layer starting price](https://jlcpcb.com/resources/multi-layer-pcb) of $35.10 for five by 3.232. Actual panel utilization, stack, finish and via treatment can change this substantially.
-- We retained two ground planes and the split power planes. [JLCPCB's December 24 notice](https://jlcpcb.com/news/poxy-filled-capped-service-suspension-2026) temporarily suspends epoxy fill and copper cap on two- and four-layer PCBs. Four layers would require rerouting, rechecking impedance and qualifying another via process. Verify [six-layer filled vias](https://jlcpcb.com/news/free-via-in-pad-6-20-layer-pcbs-pofv) on the actual quote. Do not send only four of the six copper films.
-- A1's planning figure was about CA$226 per populated carrier. A2 saves about CA$57 per carrier under the same assumptions. To reach CA$150 each, the complete factory subtotal must fall by another **US$59 per batch**, or the shipping and tax assumptions must change.
+- Start from A2's estimated $217.28 including the regulator and inductor changes. The unpriced remainder is still an allowance. It has not been matched line by line with JLCPCB.
+- 70 [AP22653W6-7](https://www.lcsc.com/product-image/C2158037.html) at $0.2008 replace 70 [TPS2553DBVR](https://www.lcsc.com/product-image/C55266.html) at $0.3812. The difference is $12.63. Use the active-high non-latching part. Verify the footprint and 41.2 kΩ limit network.
+- Remove 15 horizontal sockets at $0.6907 and ten external mesh-port protection arrays at $0.1678. Retain D1 for J1 and D2 for J3. Budget ten vertical sockets at $0.0505, allowing five spares, and ten bridges at $0.5041. The net reduction is $6.49. Reserve $1 for changed passives. The two external mesh leads disappear from the owner kit. Their price was never included.
+- The 48 BOM groups represent 262 components per board. Catalogue cost deltas are illustrative. Verify minimum buys, attrition, availability, substitutions, assembly tier and soldering process. The socket allowance is 100 long strips at $0.18 plus 20 short ones at $0.12.
 
-### Assembly assumptions
+### Recalculate from a quote
 
-We model single-sided [Economic assembly](https://jlcpcb.com/capabilities/pcb-assembly-capabilities), green solder mask, 1.6 mm FR-4, ENIG, a standard approved stack and no panel variants. Confirm eligibility for the via finish, controlled impedance and through-hole work. Request a separate quote for socket-only assembly. If JLCPCB requires Standard assembly, ask about fixture, rail and fiducial costs before changing the panel.
+Run `python3 quote/estimate.py` to check 24 strip placements and print the table. The default assumes US$55 freight, 1.4339 CAD per USD and 13% tax on the subtotal including freight. Brokerage, duty, extra shipments and payment fees are excluded. Example with an updated PCB charge and exchange rate:
 
-The [assembly fee model](https://jlcpcb.com/help/article/pcb-assembly-price) includes $8.18 setup, $1.53 stencil, $3.58 manual setup and $3.07 per extended feeder. Budget $0.0164 per through-hole joint and $0.0016 per SMT pad. Each full board has 348 socket joints, 18 USB-A joints, eight USB-C shield joints and 728 numbered SMD pad shapes excluding test pads. JLCPCB may count compound pads differently. The full batch includes $24.60 for 30 possible X-ray inspections. The socket option assumes only two feeders, 348 through-hole joints per board and no X-rays. The batch requires 100 long strips and 20 short ones. We allow $0.18 and $0.12 each respectively.
+```sh
+python3 quote/estimate.py --pcb 70 --parts 199.158 --feeders 20 --shipping 55 --fx 1.40 --tax 13
+```
+
+Supply batch totals in USD. The parts override includes the sockets for populated builds. Every US$10 change to factory or freight costs moves the default estimate by CA$3.24 per board.
 
 ### Socket-only quote files
 
@@ -42,10 +54,14 @@ The [assembly fee model](https://jlcpcb.com/help/article/pcb-assembly-price) inc
 | --- | --- | ---: |
 | 1×16 vertical receptacle | Kinghelm [C2905421](https://jlcpcb.com/partdetail/3175195-KH_2_54FH_1X16P_H85/C2905421) | 20 |
 | 1×7 vertical receptacle | Kinghelm [C2932672](https://jlcpcb.com/partdetail/3278193-KH_2_54FH_1X7P_H85/C2932672) | 4 |
+| J3 upright, 13.7 mm | SHOU HAN [C456015](https://www.lcsc.com/product-detail/C456015.html) | 1 |
+| U24, U25 | WCH [C2977777](https://www.lcsc.com/product-image/C2977777.html) | 2 |
+| U10–U23 | Diodes [C2158037](https://www.lcsc.com/product-image/C2158037.html) | 14 |
+| 41.2 kΩ, 1%, 0603 | [C23166](https://www.lcsc.com/product-detail/C23166.html) | 14 |
 | U4–U6 | TI [C841386](https://jlcpcb.com/partdetail/TexasInstruments-TPS56637RPAR/C841386) | 3 |
 | L1, L2 | cjiang [C167219](https://jlcpcb.com/partdetail/178602-FXL0630_3R3M/C167219) | 2 |
 | L3 | cjiang [C167218](https://jlcpcb.com/partdetail/FXL0630-2R2-M/C167218) | 1 |
-| 100 nF, 50 V, 0603 | Yageo [C14663](https://jlcpcb.com/partdetail/C14663) | 21 |
+| 100 nF, 50 V, 0603 | Yageo [C14663](https://jlcpcb.com/partdetail/C14663) | 39 |
 | 10 µF, 50 V, 1206 | Murata [C521234](https://jlcpcb.com/partdetail/538317-GRM31CB31H106KA12L/C521234) | 6 |
 | 22 µF, 25 V, 1206 | Samsung [C12891](https://jlcpcb.com/partdetail/13537-CL31A226KAHNNNE/C12891) | 6 |
 

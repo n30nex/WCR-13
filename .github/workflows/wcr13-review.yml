@@ -48,6 +48,32 @@ jobs:
               assert bp[4].startswith('unconnected-')
           assert not {'J4','J5','D3','D4'} & set(refs)
           assert refs['J3'].GetValue()=='AF 180 ZJB13.7'
+          jp = {p.GetNumber():p.GetNetname() for p in refs['J3'].Pads()}
+          assert jp == {'1':'/SW_SDR','2':'/SDR_DM','3':'/SDR_DP','4':'/GND','5':'/GND'}
+          for i in range(10,24):
+              sw = refs[f'U{i}']
+              assert sw.GetValue() == 'AP22653W6-7'
+              pins = {int(p.GetNumber()):p.GetNetname() for p in sw.Pads()}
+              assert pins[1] in ('/5V_TOP','/5V_BOT') and pins[2]=='/GND'
+              port = pins[3].removeprefix('/EN_')
+              assert [pins[j] for j in (3,4,5)] == ['/EN_'+port,'/OC_'+port+'_N','/ILIM_'+port]
+              assert pins[6].startswith('/SW_')
+              assert {p.GetNetname() for p in refs[f'C{90+i}'].Pads()} == {pins[6], '/GND'}
+              limit = [m for r,m in refs.items() if r.startswith('R') and pins[5] in [p.GetNetname() for p in m.Pads()]]
+              assert len(limit)==1 and limit[0].GetValue()=='41.2k 1%'
+          # Compare actual via drills with front pad rectangles. Include exposed lands and test points.
+          import math
+          lands = [(m.GetReference(),p.GetNumber(),p.GetBoundingBox()) for m in refs.values() for p in m.Pads()
+                   if p.IsOnLayer(k.F_Cu) and p.GetDrillSize().x == 0]
+          drills = [t for t in b.GetTracks() if isinstance(t,k.PCB_VIA)]
+          assert drills and lands
+          for via in drills:
+              pt = via.GetPosition()
+              for ref,pin,bb in lands:
+                  dx = max(bb.GetX()-pt.x,0,pt.x-bb.GetRight())
+                  dy = max(bb.GetY()-pt.y,0,pt.y-bb.GetBottom())
+                  assert math.hypot(dx,dy) >= via.GetDrillValue()/2 + k.FromMM(.10), (ref,pin,pt)
+          print('Verified J3 nets, 14 current limit networks and via drill separation from front lands',len(drills))
           print('Verified ten C5 sockets, two switched XIAO UART links and vertical USB-A')
           k.ZONE_FILLER(b).Fill(b.Zones())
           k.SaveBoard("WCR13.kicad_pcb", b)
@@ -103,6 +129,8 @@ jobs:
           cp *.csv *.md *.svg /tmp/wcr13/
           cp -r quote /tmp/wcr13/
           python3 quote/estimate.py
+          python3 quote/estimate.py --pcb 113.44 | grep 'CAD 814.55 landed'
+          python3 quote/estimate.py --pcb 70 --parts 199.158 --feeders 20 --fx 1.4339 --tax 13 --shipping 55 | grep 'CAD 744.17 landed'
           kicad-cli pcb export pdf --layers F.Cu,F.Silkscreen,F.Fab,Edge.Cuts -o /tmp/wcr13/placement.pdf WCR13.kicad_pcb
           kicad-cli sch export pdf -o /tmp/wcr13/schematic.pdf WCR13.kicad_sch
           kicad-cli sch export netlist -o /tmp/wcr13/schematic.net WCR13.kicad_sch
